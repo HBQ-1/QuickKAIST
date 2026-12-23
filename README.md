@@ -1,34 +1,41 @@
-# Quick Hanyang
+# QuickKAIST
 
-[![Contact: jil8885@hanyang.ac.kr](https://img.shields.io/badge/Contact-jil8885@hanyang.ac.kr-important)](mailto:jil8885@hanyang.ac.kr)
+<img src="images/logo/logo_128.png" alt="QuickKAIST 로고" width="96">
 
+KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 프로그램입니다.
 
-**웨일브라우저**와 **크롬 브라우저**를 사용하는 **하냥인**들을 위해 확장앱을 만들었습니다.
-
-- [웨일 확장앱 다운 받기]()
-- [크롬 확장앱 다운받기]()
-----------------------------------
-## 저작권 표시
-
-<a rel="license" href="http://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a><br />This work is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0 Unported License</a>.
-
-본 서비스는 [Chrome Developers Extension](https://developer.chrome.com/docs/extensions/) 문서를 참고하여 개발되었습니다.
-
-본 서비스에 사용된 모든 하냥이 캐릭터의 저작권은 한양대학교에 있습니다.
-
---------------------------------------------
+> 개인이 만든 비공식 프로그램이며, KAIST가 제작하거나 보증하지 않습니다.
 
 ## 주요 기능
 
-하냥인이 자주 사용하는 웹사이트를 모아두었습니다.
+- **바로가기 버튼 9개**: 포탈, KLMS, 메일, 도서관, OTL, 나의 학과, 식단, 셔틀버스, 아라
+- **버튼 바꾸기**: 설정에서 학사일정, 학사공지, ERP, 생활관, 클리닉, 체육시설, Taxi, 홈페이지로 바꿀 수 있습니다.
+- **나의 학과**: 학과를 선택하면 해당 학과 홈페이지로 바로 연결됩니다.
+- **개강·종강 타이머**: KAIST 학사일정에 맞춰 봄학기와 가을학기의 개강·종강까지 남은 시간을 보여 줍니다.
+- **라이트·다크 테마**
 
-총 8개의 사이트를 제공하며 제공 범위는 다음과 같습니다.
+## 설치 방법
 
-- 한양대학교 홈페이지
-- HY-IN 포털
-- 학술정보관 홈페이지
-- 한양대학교 LMS
-- 수강신청 홈페이지 
-- 창의인재원 홈페이지
-- 학사 일정
-- 학식
+1. 이 페이지에서 **Code → Download ZIP**을 눌러 내려받고 압축을 풉니다.
+2. 크롬 주소창에 `chrome://extensions`를 입력합니다.
+3. 오른쪽 위의 **개발자 모드**를 켭니다.
+4. **압축해제된 확장 프로그램을 로드합니다**를 누르고, `manifest.json`이 들어 있는 폴더를 선택합니다.
+
+## 내용을 고치려면
+
+| 파일 | 내용 |
+|---|---|
+| `data/pages.json` | 메뉴 이름, 주소, 아이콘 |
+| `data/major.json` | 학과 이름과 홈페이지 주소 |
+| `data/semesters.json` | 개강일과 종강일 ([KAIST 학사일정](https://www.kaist.ac.kr/kr/html/edu/03110101.html) 기준, 매년 추가 필요) |
+
+## 원작자와 라이선스
+
+이 프로젝트는 Jeongin Lee([@jil8885](https://github.com/jil8885))의 [QuickHanyang](https://github.com/jil8885/QuickHanyang)을 fork하여 수정한 것입니다. 원작은 [Creative Commons Attribution 3.0 Unported(CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/) 라이선스로 공개되었습니다.
+
+원작에서 바꾼 내용은 다음과 같습니다.
+
+- 이름, 로고, 메뉴 아이콘 교체
+- 메뉴와 학과 목록을 KAIST용으로 변경하고, JSON 파일에서 불러오도록 수정
+- 타이머를 KAIST 학사일정에 맞추고 계산 오류 수정
+- 설정 화면, 개인정보 처리방침, README 문구 수정

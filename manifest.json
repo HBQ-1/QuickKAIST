@@ -4,14 +4,15 @@
     "version": "1.0.6",
     "description": "KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모았습니다.",
     "icons": {
-        "16": "./images/logo/hanyang_logo.png",
-        "48": "./images/logo/hanyang_logo.png",
-        "128": "./images/logo/hanyang_logo.png"
+        "16": "./images/logo/logo_16.png",
+        "48": "./images/logo/logo_48.png",
+        "128": "./images/logo/logo_128.png"
     },
     "action": {
         "default_popup": "./html/index.html",
         "default_icon": {
-            "16": "./images/logo/hanyang_logo.png"
+            "16": "./images/logo/logo_16.png",
+            "48": "./images/logo/logo_48.png"
         }
     },
     "permissions": [
