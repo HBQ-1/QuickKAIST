@@ -1,62 +1,70 @@
 {
-  "홈페이지": {
-    "url": "https://www.hanyang.ac.kr/web/www/home",
-    "image": "../images/icons/img_homepage.png"
+  "포탈": {
+    "url": "https://portal.kaist.ac.kr/",
+    "image": "../images/menu/portal.svg"
   },
-  "포털": {
-    "url": "https://portal.hanyang.ac.kr",
-    "image": "../images/icons/img_portal.png"
+  "KLMS": {
+    "url": "https://klms.kaist.ac.kr/",
+    "image": "../images/menu/klms.svg"
   },
   "메일": {
-    "url": "https://mail.google.com",
-    "image": "../images/icons/img_mail.png"
+    "url": "https://mail.kaist.ac.kr/",
+    "image": "../images/menu/mail.svg"
   },
-  "LMS": {
-    "url": "https://lms.hanyang.ac.kr",
-    "image": "../images/icons/img_lms.png"
+  "도서관": {
+    "url": "https://library.kaist.ac.kr/",
+    "image": "../images/menu/library.svg"
   },
-  "수강신청": {
-    "url": "https://sugang.hanyang.ac.kr",
-    "image": "../images/icons/img_class.png"
+  "OTL": {
+    "url": "https://otl.kaist.ac.kr/",
+    "image": "../images/menu/otl.svg"
   },
-  "전자출결": {
-    "url": "https://check.hanyang.ac.kr",
-    "image": "../images/icons/img_check.png"
+  "나의 학과": {
+    "url": "../html/settings.html",
+    "image": "../images/menu/department.svg"
+  },
+  "식단": {
+    "url": "https://www.kaist.ac.kr/kr/html/campus/053001.html",
+    "image": "../images/menu/food.svg"
+  },
+  "셔틀버스": {
+    "url": "https://www.kaist.ac.kr/kr/html/kaist/01140201.html",
+    "image": "../images/menu/bus.svg"
+  },
+  "아라": {
+    "url": "https://newara.sparcs.org/",
+    "image": "../images/menu/ara.svg"
   },
   "학사일정": {
-    "url": "https://www.hanyang.ac.kr/web/www/cal_academic",
-    "image": "../images/icons/img_calendar.png"
+    "url": "https://www.kaist.ac.kr/kr/html/edu/03110101.html",
+    "image": "../images/menu/calendar.svg"
   },
-  "학생식당": {
-    "url": "https://www.hanyang.ac.kr/web/www/re12",
-    "image": "../images/icons/img_food.png"
+  "학사공지": {
+    "url": "https://www.kaist.ac.kr/kr/html/footer/0802.html",
+    "image": "../images/menu/notice.svg"
   },
-  "교직원식당": {
-    "url": "https://www.hanyang.ac.kr/web/www/re11",
-    "image": "../images/icons/img_food.png"
+  "ERP": {
+    "url": "https://erp.kaist.ac.kr/",
+    "image": "../images/menu/erp.svg"
   },
-  "기숙사식당": {
-    "url": "https://www.hanyang.ac.kr/web/www/re13",
-    "image": "../images/icons/img_food.png"
+  "생활관": {
+    "url": "https://kds.kaist.ac.kr/",
+    "image": "../images/menu/dormitory.svg"
   },
-  "푸드코트": {
-    "url": "https://www.hanyang.ac.kr/web/www/re14",
-    "image": "../images/icons/img_food.png"
+  "클리닉": {
+    "url": "https://clinic.kaist.ac.kr/",
+    "image": "../images/menu/clinic.svg"
   },
-  "창업보육센터": {
-    "url": "https://www.hanyang.ac.kr/web/www/re15",
-    "image": "../images/icons/img_food.png"
+  "체육시설": {
+    "url": "https://sports.kaist.ac.kr/",
+    "image": "../images/menu/sports.svg"
   },
-  "학술정보관": {
-    "url": "https://information.hanyang.ac.kr/",
-    "image": "../images/icons/img_library.png"
+  "Taxi": {
+    "url": "https://taxi.sparcs.org/",
+    "image": "../images/menu/taxi.svg"
   },
-  "오류 및 건의": {
-    "url": "https://open.kakao.com/o/sW2kAinb",
-    "image": "../images/icons/img_calendar.png"
-  },
-  "HY-CDP": {
-    "url": "https://cdp.hanyang.ac.kr/",
-    "image": "../images/icons/img_lms.png"
+  "홈페이지": {
+    "url": "https://www.kaist.ac.kr/kr/",
+    "image": "../images/menu/homepage.svg"
   }
 }
