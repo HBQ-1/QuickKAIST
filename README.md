@@ -13,6 +13,29 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 - **나의 학과**: 학과를 선택하면 해당 학과 홈페이지로 바로 연결됩니다.
 - **개강·종강 타이머**: KAIST 학사일정에 맞춰 봄학기와 가을학기의 개강·종강까지 남은 시간을 보여 줍니다.
 - **라이트·다크 테마**
+- **한국어·English·中文**: 설정에서 언어를 고르면 화면 글자가 바뀌고, 영문 페이지가 확인된 사이트는 영문 페이지로 열립니다. 중국어를 골라도 사이트는 영문 페이지로 열리며, 학과 이름은 영어로 표시됩니다.
+
+## 메뉴 설명 · Menus · 菜单说明
+
+| 메뉴 | 설명 | English | 中文 |
+|---|---|---|---|
+| 포탈 | 공지를 확인하고 여러 학교 시스템으로 이동하는 KAIST 포털 | **Portal**: KAIST portal for notices and links to campus systems | **门户**：KAIST 门户网站，可查看通知并进入各校内系统 |
+| KLMS | 강의 자료와 과제를 확인하는 온라인 학습 시스템 | **KLMS**: Online learning system for course materials and assignments | **KLMS**：在线学习系统，可查看课程资料和作业 |
+| 메일 | KAIST 이메일 | **Mail**: KAIST email | **邮箱**：KAIST 电子邮箱 |
+| 도서관 | 자료 검색, 대출 연장, 협업공간 예약 | **Library**: Search the collection, renew loans, and book group study rooms | **图书馆**：检索馆藏、续借图书、预约讨论空间 |
+| OTL | 시간표를 짜고 강의 후기를 보는 서비스 | **OTL**: Plan your timetable and read course reviews | **OTL**：制定课程表并查看课程评价 |
+| 나의 학과 | 설정에서 고른 학과의 홈페이지 (고르지 않았다면 설정 화면이 열림) | **My Dept.**: Website of the department you chose in settings (opens the settings page if none is chosen) | **我的院系**：打开在设置中选择的院系网站（未选择时打开设置页面） |
+| 식단 | 교내 식당의 메뉴 | **Meals**: Campus cafeteria menus | **食堂菜单**：校内食堂菜单 |
+| 셔틀버스 | 셔틀버스 노선과 시간표 | **Shuttle**: Shuttle bus routes and timetables | **校车**：校车路线和时刻表 |
+| 아라 | 학생 동아리 SPARCS가 운영하는 KAIST 온라인 커뮤니티 | **Ara**: KAIST online community run by the student club SPARCS | **Ara**：由学生社团 SPARCS 运营的 KAIST 在线社区 |
+| 학사일정 | 개강, 종강 등 학기별 주요 일정 | **Calendar**: Academic calendar with key semester dates | **校历**：开学、学期结束等各学期重要日程 |
+| 학사공지 | 학사 관련 공지사항 | **Notices**: Academic notices | **教务通知**：教务相关通知 |
+| ERP | 학사, 연구, 행정 업무를 처리하는 통합 정보 시스템 | **ERP**: Integrated system for academic, research, and administrative work | **ERP**：处理教务、科研和行政事务的综合信息系统 |
+| 생활관 | 기숙사 신청과 입·퇴사 안내 | **Dorm**: Dormitory applications and move-in/move-out information | **宿舍**：宿舍申请及入住、退宿指南 |
+| 클리닉 | 교내 KAIST 클리닉의 진료 시간 확인과 예약 | **Clinic**: Hours and appointments for the on-campus KAIST Clinic | **校医院**：查看校内 KAIST 诊所的门诊时间并预约 |
+| 체육시설 | 스포츠컴플렉스와 교내 체육시설 이용 안내 | **Sports**: Guide to the Sports Complex and other campus sports facilities | **体育设施**：体育中心及校内体育设施使用指南 |
+| Taxi | 택시를 함께 탈 KAIST 구성원을 찾는 서비스 | **Taxi**: Find KAIST members to share a taxi with | **Taxi**：寻找 KAIST 成员一起拼乘出租车 |
+| 홈페이지 | KAIST 공식 홈페이지 | **KAIST Home**: Official KAIST website | **KAIST 主页**：KAIST 官方网站 |
 
 ## 설치 방법
 
@@ -25,8 +48,9 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 
 | 파일 | 내용 |
 |---|---|
-| `data/pages.json` | 메뉴 이름, 주소, 아이콘 |
+| `data/pages.json` | 메뉴 이름, 설명, 주소(`url`은 기본, `urlEn`은 영문), 아이콘 |
 | `data/major.json` | 학과 이름과 홈페이지 주소 |
+| `data/languages.json` | 화면에 나오는 문구의 한국어, 영어, 중국어 번역 |
 | `data/semesters.json` | 개강일과 종강일 ([KAIST 학사일정](https://www.kaist.ac.kr/kr/html/edu/03110101.html) 기준, 매년 추가 필요) |
 
 ## 원작자와 라이선스
@@ -40,4 +64,5 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 - 이름, 로고, 메뉴 아이콘 교체
 - 메뉴와 학과 목록을 KAIST용으로 변경하고, JSON 파일에서 불러오도록 수정
 - 타이머를 KAIST 학사일정에 맞추고 계산 오류 수정
+- 바로가기를 16칸으로 늘리고 영어, 중국어, 메뉴 설명 추가
 - 설정 화면, 개인정보 처리방침, README 문구 수정

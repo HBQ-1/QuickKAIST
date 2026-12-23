@@ -115,3 +115,7 @@ body {
 	color: gray;
 	text-decoration: none;
 }
+
+:lang(zh) {
+	font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif;
+}

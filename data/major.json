@@ -1,47 +1,347 @@
 {
-  "새내기과정학부": "https://freshman.kaist.ac.kr/",
-  "물리학과": "https://physics.kaist.ac.kr/",
-  "수리과학과": "https://mathsci.kaist.ac.kr/",
-  "화학과": "https://chem.kaist.ac.kr/",
-  "양자대학원": "https://quantum.kaist.ac.kr/",
-  "생명과학과": "https://bio.kaist.ac.kr/",
-  "뇌인지과학과": "https://bcs.kaist.ac.kr/",
-  "의과학대학원": "https://gsmse.kaist.ac.kr/",
-  "공학생물학대학원": "https://eb.kaist.ac.kr/",
-  "줄기세포및재생생물학대학원": "https://scrb.kaist.ac.kr/",
-  "기계공학과": "https://me.kaist.ac.kr/",
-  "항공우주공학과": "https://ae.kaist.ac.kr/",
-  "전기및전자공학부": "https://ee.kaist.ac.kr/",
-  "전산학부": "https://cs.kaist.ac.kr/",
-  "건설및환경공학과": "https://civil.kaist.ac.kr/",
-  "바이오및뇌공학과": "https://bioeng.kaist.ac.kr/",
-  "산업디자인학과": "https://id.kaist.ac.kr/",
-  "산업및시스템공학과": "https://ie.kaist.ac.kr/",
-  "생명화학공학과": "https://cbe.kaist.ac.kr/",
-  "신소재공학과": "https://mse.kaist.ac.kr/",
-  "원자력및양자공학과": "https://nuclear.kaist.ac.kr/",
-  "반도체시스템공학과": "https://sse.kaist.ac.kr/",
-  "조천식모빌리티대학원": "https://mo.kaist.ac.kr/",
-  "김재철AI대학원": "https://gsai.kaist.ac.kr/",
-  "AI수학대학원": "https://ai4math.kaist.ac.kr/",
-  "AI컴퓨팅학과": "https://aic.kaist.ac.kr/",
-  "AI시스템학과": "https://ai-systems.kaist.ac.kr/",
-  "AX학과": "https://ax.kaist.ac.kr/",
-  "AI미래학과": "https://fx.kaist.ac.kr/",
-  "반도체공학대학원": "https://semicon.kaist.ac.kr/",
-  "인공지능반도체대학원": "https://aisemi.kaist.ac.kr/",
-  "시스템아키텍트대학원": "https://gssa.kaist.ac.kr/",
-  "데이터사이언스대학원": "https://gsds.kaist.ac.kr/",
-  "정보보호대학원": "https://gsis.kaist.ac.kr/",
-  "안보과학기술대학원": "https://gst.kaist.ac.kr/",
-  "녹색성장지속가능대학원": "https://gggs.kaist.ac.kr/",
-  "융합인재학부": "https://sts.kaist.ac.kr/",
-  "디지털인문사회과학부": "https://hss.kaist.ac.kr/",
-  "문화기술대학원": "https://ct.kaist.ac.kr/",
-  "문술미래전략대학원": "https://futures.kaist.ac.kr/",
-  "과학기술정책대학원": "https://stp.kaist.ac.kr/",
-  "기술경영학부": "https://btm.kaist.ac.kr/",
-  "기술경영전문대학원": "https://itm.kaist.ac.kr/",
-  "바이오혁신경영전문대학원": "https://bim.kaist.ac.kr/",
-  "경영대학": "https://www.business.kaist.ac.kr/"
+  "새내기과정학부": {
+    "url": "https://freshman.kaist.ac.kr/",
+    "urlEn": "https://freshman.kaist.ac.kr/en/page/main.do",
+    "name": {
+      "ko": "새내기과정학부",
+      "en": "School of Freshman"
+    }
+  },
+  "물리학과": {
+    "url": "https://physics.kaist.ac.kr/",
+    "urlEn": "https://physics.kaist.ac.kr/?l=en",
+    "name": {
+      "ko": "물리학과",
+      "en": "Physics"
+    }
+  },
+  "수리과학과": {
+    "url": "https://mathsci.kaist.ac.kr/",
+    "urlEn": "https://mathsci.kaist.ac.kr/en/",
+    "name": {
+      "ko": "수리과학과",
+      "en": "Mathematical Sciences"
+    }
+  },
+  "화학과": {
+    "url": "https://chem.kaist.ac.kr/",
+    "urlEn": "https://chem.kaist.ac.kr/eng",
+    "name": {
+      "ko": "화학과",
+      "en": "Chemistry"
+    }
+  },
+  "양자대학원": {
+    "url": "https://quantum.kaist.ac.kr/",
+    "name": {
+      "ko": "양자대학원",
+      "en": "Graduate School of Quantum Science and Technology"
+    }
+  },
+  "생명과학과": {
+    "url": "https://bio.kaist.ac.kr/",
+    "name": {
+      "ko": "생명과학과",
+      "en": "Biological Sciences"
+    }
+  },
+  "뇌인지과학과": {
+    "url": "https://bcs.kaist.ac.kr/",
+    "name": {
+      "ko": "뇌인지과학과",
+      "en": "Brain and Cognitive Sciences"
+    }
+  },
+  "의과학대학원": {
+    "url": "https://gsmse.kaist.ac.kr/",
+    "urlEn": "https://gsmse.kaist.ac.kr/pages/change_lang?lang=english&loc=&m_id=3",
+    "name": {
+      "ko": "의과학대학원",
+      "en": "Graduate School of Medical Science and Engineering"
+    }
+  },
+  "공학생물학대학원": {
+    "url": "https://eb.kaist.ac.kr/",
+    "urlEn": "https://eb.kaist.ac.kr/eng/index.php",
+    "name": {
+      "ko": "공학생물학대학원",
+      "en": "Graduate School of Engineering Biology"
+    }
+  },
+  "줄기세포및재생생물학대학원": {
+    "url": "https://scrb.kaist.ac.kr/",
+    "urlEn": "https://scrb.kaist.ac.kr/eng/index.php",
+    "name": {
+      "ko": "줄기세포및재생생물학대학원",
+      "en": "Graduate School of Stem Cell and Regenerative Biology"
+    }
+  },
+  "기계공학과": {
+    "url": "https://me.kaist.ac.kr/",
+    "urlEn": "https://me.kaist.ac.kr/eng/main/main.html",
+    "name": {
+      "ko": "기계공학과",
+      "en": "Mechanical Engineering"
+    }
+  },
+  "항공우주공학과": {
+    "url": "https://ae.kaist.ac.kr/",
+    "urlEn": "https://ae.kaist.ac.kr/pages/change_lang?lang=english&loc=&m_id=3",
+    "name": {
+      "ko": "항공우주공학과",
+      "en": "Aerospace Engineering"
+    }
+  },
+  "전기및전자공학부": {
+    "url": "https://ee.kaist.ac.kr/",
+    "urlEn": "https://ee.kaist.ac.kr/en/",
+    "name": {
+      "ko": "전기및전자공학부",
+      "en": "Electrical Engineering"
+    }
+  },
+  "전산학부": {
+    "url": "https://cs.kaist.ac.kr/",
+    "name": {
+      "ko": "전산학부",
+      "en": "School of Computing"
+    }
+  },
+  "건설및환경공학과": {
+    "url": "https://civil.kaist.ac.kr/",
+    "urlEn": "https://cee.kaist.ac.kr/pages/change_lang?lang=english&loc=&m_id=3",
+    "name": {
+      "ko": "건설및환경공학과",
+      "en": "Civil and Environmental Engineering"
+    }
+  },
+  "바이오및뇌공학과": {
+    "url": "https://bioeng.kaist.ac.kr/",
+    "name": {
+      "ko": "바이오및뇌공학과",
+      "en": "Bio and Brain Engineering"
+    }
+  },
+  "산업디자인학과": {
+    "url": "https://id.kaist.ac.kr/",
+    "name": {
+      "ko": "산업디자인학과",
+      "en": "Industrial Design"
+    }
+  },
+  "산업및시스템공학과": {
+    "url": "https://ie.kaist.ac.kr/",
+    "name": {
+      "ko": "산업및시스템공학과",
+      "en": "Industrial and Systems Engineering"
+    }
+  },
+  "생명화학공학과": {
+    "url": "https://cbe.kaist.ac.kr/",
+    "urlEn": "https://cbe.kaist.ac.kr/pages/change_lang?lang=english&loc=&m_id=3",
+    "name": {
+      "ko": "생명화학공학과",
+      "en": "Chemical and Biomolecular Engineering"
+    }
+  },
+  "신소재공학과": {
+    "url": "https://mse.kaist.ac.kr/",
+    "name": {
+      "ko": "신소재공학과",
+      "en": "Materials Science and Engineering"
+    }
+  },
+  "원자력및양자공학과": {
+    "url": "https://nuclear.kaist.ac.kr/",
+    "urlEn": "https://nuclear.kaist.ac.kr/eng/",
+    "name": {
+      "ko": "원자력및양자공학과",
+      "en": "Nuclear and Quantum Engineering"
+    }
+  },
+  "반도체시스템공학과": {
+    "url": "https://sse.kaist.ac.kr/",
+    "name": {
+      "ko": "반도체시스템공학과",
+      "en": "Semiconductor System Engineering"
+    }
+  },
+  "조천식모빌리티대학원": {
+    "url": "https://mo.kaist.ac.kr/",
+    "urlEn": "https://mo.kaist.ac.kr/en/",
+    "name": {
+      "ko": "조천식모빌리티대학원",
+      "en": "Cho Chun Shik Graduate School of Mobility"
+    }
+  },
+  "김재철AI대학원": {
+    "url": "https://gsai.kaist.ac.kr/",
+    "name": {
+      "ko": "김재철AI대학원",
+      "en": "Kim Jaechul Graduate School of AI"
+    }
+  },
+  "AI수학대학원": {
+    "url": "https://ai4math.kaist.ac.kr/",
+    "urlEn": "https://ai4math.kaist.ac.kr/en/",
+    "name": {
+      "ko": "AI수학대학원",
+      "en": "Graduate School of AI for Math"
+    }
+  },
+  "AI컴퓨팅학과": {
+    "url": "https://aic.kaist.ac.kr/",
+    "urlEn": "https://aicollege.kaist.ac.kr/aic_eng",
+    "name": {
+      "ko": "AI컴퓨팅학과",
+      "en": "Department of AI Computing"
+    }
+  },
+  "AI시스템학과": {
+    "url": "https://ai-systems.kaist.ac.kr/",
+    "urlEn": "https://aicollege.kaist.ac.kr/ais_eng",
+    "name": {
+      "ko": "AI시스템학과",
+      "en": "Department of AI Systems"
+    }
+  },
+  "AX학과": {
+    "url": "https://ax.kaist.ac.kr/",
+    "urlEn": "https://aicollege.kaist.ac.kr/ax_eng",
+    "name": {
+      "ko": "AX학과",
+      "en": "Department of AX (AI Transformation)"
+    }
+  },
+  "AI미래학과": {
+    "url": "https://fx.kaist.ac.kr/",
+    "urlEn": "https://aicollege.kaist.ac.kr/fx_eng",
+    "name": {
+      "ko": "AI미래학과",
+      "en": "Department of AI and Future Studies"
+    }
+  },
+  "반도체공학대학원": {
+    "url": "https://semicon.kaist.ac.kr/",
+    "name": {
+      "ko": "반도체공학대학원",
+      "en": "Graduate School of Semiconductor Technology"
+    }
+  },
+  "인공지능반도체대학원": {
+    "url": "https://aisemi.kaist.ac.kr/",
+    "name": {
+      "ko": "인공지능반도체대학원",
+      "en": "Graduate School of AI Semiconductor"
+    }
+  },
+  "시스템아키텍트대학원": {
+    "url": "https://gssa.kaist.ac.kr/",
+    "name": {
+      "ko": "시스템아키텍트대학원",
+      "en": "Graduate School of System Architect"
+    }
+  },
+  "데이터사이언스대학원": {
+    "url": "https://gsds.kaist.ac.kr/",
+    "urlEn": "https://gsds.kaist.ac.kr/eng",
+    "name": {
+      "ko": "데이터사이언스대학원",
+      "en": "Graduate School of Data Science"
+    }
+  },
+  "정보보호대학원": {
+    "url": "https://gsis.kaist.ac.kr/",
+    "name": {
+      "ko": "정보보호대학원",
+      "en": "Graduate School of Information Security"
+    }
+  },
+  "안보과학기술대학원": {
+    "url": "https://gst.kaist.ac.kr/",
+    "urlEn": "https://gst.kaist.ac.kr/en/",
+    "name": {
+      "ko": "안보과학기술대학원",
+      "en": "Graduate School of Advanced Security Science and Technology"
+    }
+  },
+  "녹색성장지속가능대학원": {
+    "url": "https://gggs.kaist.ac.kr/",
+    "urlEn": "https://gggs.kaist.ac.kr/english",
+    "name": {
+      "ko": "녹색성장지속가능대학원",
+      "en": "Green Growth & Sustainability"
+    }
+  },
+  "융합인재학부": {
+    "url": "https://sts.kaist.ac.kr/",
+    "urlEn": "https://sts.kaist.ac.kr/en/",
+    "name": {
+      "ko": "융합인재학부",
+      "en": "School of Transdisciplinary Studies"
+    }
+  },
+  "디지털인문사회과학부": {
+    "url": "https://hss.kaist.ac.kr/",
+    "urlEn": "https://hss.kaist.ac.kr/pages/change_lang?lang=english&loc=&m_id=3",
+    "name": {
+      "ko": "디지털인문사회과학부",
+      "en": "School of Digital Humanities and Computational Social Sciences"
+    }
+  },
+  "문화기술대학원": {
+    "url": "https://ct.kaist.ac.kr/",
+    "urlEn": "https://ct.kaist.ac.kr/pages/change_lang?lang=english&loc=&m_id=102",
+    "name": {
+      "ko": "문화기술대학원",
+      "en": "Graduate School of Culture Technology"
+    }
+  },
+  "문술미래전략대학원": {
+    "url": "https://futures.kaist.ac.kr/",
+    "urlEn": "https://futures.kaist.ac.kr/en",
+    "name": {
+      "ko": "문술미래전략대학원",
+      "en": "Moon Soul Graduate School of Future Strategy"
+    }
+  },
+  "과학기술정책대학원": {
+    "url": "https://stp.kaist.ac.kr/",
+    "name": {
+      "ko": "과학기술정책대학원",
+      "en": "Graduate School of Science and Technology Policy"
+    }
+  },
+  "기술경영학부": {
+    "url": "https://btm.kaist.ac.kr/",
+    "urlEn": "https://btm.kaist.ac.kr/en/index.do",
+    "name": {
+      "ko": "기술경영학부",
+      "en": "School of Business and Technology Management"
+    }
+  },
+  "기술경영전문대학원": {
+    "url": "https://itm.kaist.ac.kr/",
+    "urlEn": "https://itm.kaist.ac.kr/en/index.do?language=en",
+    "name": {
+      "ko": "기술경영전문대학원",
+      "en": "Graduate School of Innovation and Technology Management"
+    }
+  },
+  "바이오혁신경영전문대학원": {
+    "url": "https://bim.kaist.ac.kr/",
+    "urlEn": "https://bim.kaist.ac.kr/pages/change_lang?lang=english&loc=&m_id=102",
+    "name": {
+      "ko": "바이오혁신경영전문대학원",
+      "en": "Graduate School of Bio Innovation Management"
+    }
+  },
+  "경영대학": {
+    "url": "https://www.business.kaist.ac.kr/",
+    "urlEn": "https://www.business.kaist.edu/",
+    "name": {
+      "ko": "경영대학",
+      "en": "College of Business"
+    }
+  }
 }

@@ -11,15 +11,14 @@ body {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
 }
+.language {
+	margin: 5px;
+}
 .theme-color {
 	grid-column: span 1;
 	margin: 5px;
 }
 .button-select-department {
-	grid-column: span 1;
-	margin: 5px;
-}
-.options-notice {
 	grid-column: span 2;
 	margin: 5px;
 }
@@ -66,7 +65,8 @@ select{
 	font-family: inherit;
 	height: 30px;
 	margin: 3px;
-	width: 200px;
+	max-width: 100%;
+	width: 320px;
 }
 select:active {
 	background-color: white;
@@ -75,6 +75,32 @@ select:active {
 select:focus{
 	border: 1px solid #0e4a84;
 	outline: 0;
+}
+
+/* 화면 맨 아래의 메뉴 설명 */
+.descriptions {
+	margin: 30px 5px;
+}
+#page-descriptions {
+	display: grid;
+	gap: 14px 40px;
+	grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+}
+#page-descriptions > div {
+	display: flex;
+}
+#page-descriptions dt {
+	flex: 0 0 100px;
+	font-weight: bold;
+}
+#page-descriptions dd {
+	margin: 0;
+}
+
+/* 중국어는 띄어쓰기가 없어서 글자 단위로 줄을 바꾼다 */
+:lang(zh) {
+	font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif;
+	word-break: normal;
 }
 
 /* 다크 모드 */

@@ -1,70 +1,247 @@
 {
   "포탈": {
     "url": "https://portal.kaist.ac.kr/",
-    "image": "../images/menu/portal.svg"
+    "image": "../images/menu/portal.svg",
+    "name": {
+      "ko": "포탈",
+      "en": "Portal",
+      "zh": "门户"
+    },
+    "description": {
+      "ko": "공지를 확인하고 여러 학교 시스템으로 이동하는 KAIST 포털",
+      "en": "KAIST portal for notices and links to campus systems",
+      "zh": "KAIST 门户网站，可查看通知并进入各校内系统"
+    }
   },
   "KLMS": {
     "url": "https://klms.kaist.ac.kr/",
-    "image": "../images/menu/klms.svg"
+    "image": "../images/menu/klms.svg",
+    "name": {
+      "ko": "KLMS",
+      "en": "KLMS",
+      "zh": "KLMS"
+    },
+    "description": {
+      "ko": "강의 자료와 과제를 확인하는 온라인 학습 시스템",
+      "en": "Online learning system for course materials and assignments",
+      "zh": "在线学习系统，可查看课程资料和作业"
+    }
   },
   "메일": {
     "url": "https://mail.kaist.ac.kr/",
-    "image": "../images/menu/mail.svg"
+    "image": "../images/menu/mail.svg",
+    "name": {
+      "ko": "메일",
+      "en": "Mail",
+      "zh": "邮箱"
+    },
+    "description": {
+      "ko": "KAIST 이메일",
+      "en": "KAIST email",
+      "zh": "KAIST 电子邮箱"
+    }
   },
   "도서관": {
     "url": "https://library.kaist.ac.kr/",
-    "image": "../images/menu/library.svg"
+    "image": "../images/menu/library.svg",
+    "name": {
+      "ko": "도서관",
+      "en": "Library",
+      "zh": "图书馆"
+    },
+    "description": {
+      "ko": "자료 검색, 대출 연장, 협업공간 예약",
+      "en": "Search the collection, renew loans, and book group study rooms",
+      "zh": "检索馆藏、续借图书、预约讨论空间"
+    }
   },
   "OTL": {
     "url": "https://otl.kaist.ac.kr/",
-    "image": "../images/menu/otl.svg"
+    "image": "../images/menu/otl.svg",
+    "name": {
+      "ko": "OTL",
+      "en": "OTL",
+      "zh": "OTL"
+    },
+    "description": {
+      "ko": "시간표를 짜고 강의 후기를 보는 서비스",
+      "en": "Plan your timetable and read course reviews",
+      "zh": "制定课程表并查看课程评价"
+    }
   },
   "나의 학과": {
     "url": "../html/settings.html",
-    "image": "../images/menu/department.svg"
+    "image": "../images/menu/department.svg",
+    "name": {
+      "ko": "나의 학과",
+      "en": "My Dept.",
+      "zh": "我的院系"
+    },
+    "description": {
+      "ko": "설정에서 고른 학과의 홈페이지 (고르지 않았다면 이 설정 화면이 열림)",
+      "en": "Website of the department you chose in settings (opens this settings page if none is chosen)",
+      "zh": "打开在设置中选择的院系网站（未选择时打开此设置页面）"
+    }
   },
   "식단": {
     "url": "https://www.kaist.ac.kr/kr/html/campus/053001.html",
-    "image": "../images/menu/food.svg"
+    "urlEn": "https://www.kaist.ac.kr/en/html/campus/053001.html",
+    "image": "../images/menu/food.svg",
+    "name": {
+      "ko": "식단",
+      "en": "Meals",
+      "zh": "食堂菜单"
+    },
+    "description": {
+      "ko": "교내 식당의 메뉴",
+      "en": "Campus cafeteria menus",
+      "zh": "校内食堂菜单"
+    }
   },
   "셔틀버스": {
     "url": "https://www.kaist.ac.kr/kr/html/kaist/01140201.html",
-    "image": "../images/menu/bus.svg"
+    "urlEn": "https://www.kaist.ac.kr/en/html/kaist/01200101.html",
+    "image": "../images/menu/bus.svg",
+    "name": {
+      "ko": "셔틀버스",
+      "en": "Shuttle",
+      "zh": "校车"
+    },
+    "description": {
+      "ko": "셔틀버스 노선과 시간표",
+      "en": "Shuttle bus routes and timetables",
+      "zh": "校车路线和时刻表"
+    }
   },
   "아라": {
     "url": "https://newara.sparcs.org/",
-    "image": "../images/menu/ara.svg"
+    "image": "../images/menu/ara.svg",
+    "name": {
+      "ko": "아라",
+      "en": "Ara",
+      "zh": "Ara"
+    },
+    "description": {
+      "ko": "학생 동아리 SPARCS가 운영하는 KAIST 온라인 커뮤니티",
+      "en": "KAIST online community run by the student club SPARCS",
+      "zh": "由学生社团 SPARCS 运营的 KAIST 在线社区"
+    }
   },
   "학사일정": {
     "url": "https://www.kaist.ac.kr/kr/html/edu/03110101.html",
-    "image": "../images/menu/calendar.svg"
+    "urlEn": "https://www.kaist.ac.kr/en/html/edu/03100101.html",
+    "image": "../images/menu/calendar.svg",
+    "name": {
+      "ko": "학사일정",
+      "en": "Calendar",
+      "zh": "校历"
+    },
+    "description": {
+      "ko": "개강, 종강 등 학기별 주요 일정",
+      "en": "Academic calendar with key semester dates",
+      "zh": "开学、学期结束等各学期重要日程"
+    }
   },
   "학사공지": {
     "url": "https://www.kaist.ac.kr/kr/html/footer/0802.html",
-    "image": "../images/menu/notice.svg"
+    "urlEn": "https://www.kaist.ac.kr/en/html/footer/0809.html",
+    "image": "../images/menu/notice.svg",
+    "name": {
+      "ko": "학사공지",
+      "en": "Notices",
+      "zh": "教务通知"
+    },
+    "description": {
+      "ko": "학사 관련 공지사항",
+      "en": "Academic notices",
+      "zh": "教务相关通知"
+    }
   },
   "ERP": {
     "url": "https://erp.kaist.ac.kr/",
-    "image": "../images/menu/erp.svg"
+    "image": "../images/menu/erp.svg",
+    "name": {
+      "ko": "ERP",
+      "en": "ERP",
+      "zh": "ERP"
+    },
+    "description": {
+      "ko": "학사, 연구, 행정 업무를 처리하는 통합 정보 시스템",
+      "en": "Integrated system for academic, research, and administrative work",
+      "zh": "处理教务、科研和行政事务的综合信息系统"
+    }
   },
   "생활관": {
     "url": "https://kds.kaist.ac.kr/",
-    "image": "../images/menu/dormitory.svg"
+    "urlEn": "https://kds.kaist.ac.kr/main.do?lang=en",
+    "image": "../images/menu/dormitory.svg",
+    "name": {
+      "ko": "생활관",
+      "en": "Dorm",
+      "zh": "宿舍"
+    },
+    "description": {
+      "ko": "기숙사 신청과 입·퇴사 안내",
+      "en": "Dormitory applications and move-in/move-out information",
+      "zh": "宿舍申请及入住、退宿指南"
+    }
   },
   "클리닉": {
     "url": "https://clinic.kaist.ac.kr/",
-    "image": "../images/menu/clinic.svg"
+    "image": "../images/menu/clinic.svg",
+    "name": {
+      "ko": "클리닉",
+      "en": "Clinic",
+      "zh": "校医院"
+    },
+    "description": {
+      "ko": "교내 KAIST 클리닉의 진료 시간 확인과 예약",
+      "en": "Hours and appointments for the on-campus KAIST Clinic",
+      "zh": "查看校内 KAIST 诊所的门诊时间并预约"
+    }
   },
   "체육시설": {
     "url": "https://sports.kaist.ac.kr/",
-    "image": "../images/menu/sports.svg"
+    "urlEn": "https://sports.kaist.ac.kr/pages/change_lang?lang=english&loc=&m_id=102",
+    "image": "../images/menu/sports.svg",
+    "name": {
+      "ko": "체육시설",
+      "en": "Sports",
+      "zh": "体育设施"
+    },
+    "description": {
+      "ko": "스포츠컴플렉스와 교내 체육시설 이용 안내",
+      "en": "Guide to the Sports Complex and other campus sports facilities",
+      "zh": "体育中心及校内体育设施使用指南"
+    }
   },
   "Taxi": {
     "url": "https://taxi.sparcs.org/",
-    "image": "../images/menu/taxi.svg"
+    "image": "../images/menu/taxi.svg",
+    "name": {
+      "ko": "Taxi",
+      "en": "Taxi",
+      "zh": "Taxi"
+    },
+    "description": {
+      "ko": "택시를 함께 탈 KAIST 구성원을 찾는 서비스",
+      "en": "Find KAIST members to share a taxi with",
+      "zh": "寻找 KAIST 成员一起拼乘出租车"
+    }
   },
   "홈페이지": {
     "url": "https://www.kaist.ac.kr/kr/",
-    "image": "../images/menu/homepage.svg"
+    "urlEn": "https://www.kaist.ac.kr/en/",
+    "image": "../images/menu/homepage.svg",
+    "name": {
+      "ko": "홈페이지",
+      "en": "KAIST Home",
+      "zh": "KAIST 主页"
+    },
+    "description": {
+      "ko": "KAIST 공식 홈페이지",
+      "en": "Official KAIST website",
+      "zh": "KAIST 官方网站"
+    }
   }
 }

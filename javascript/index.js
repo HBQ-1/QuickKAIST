@@ -6,6 +6,7 @@ window.addEventListener('DOMContentLoaded', async function() {
         chrome.storage.sync.get(null)
     ]);
 
+    document.documentElement.lang = getLanguage(settings);
     for (let i = 1; i <= defaultPages.length; i++) {
         createPageButton(document.getElementById(`menu-button-${i}`), i, pages, majors, settings);
     }
@@ -17,12 +18,13 @@ window.addEventListener('DOMContentLoaded', async function() {
 function createPageButton(element, buttonIndex, pages, majors, settings) {
     let pageName = getPageName(buttonIndex, pages, settings);
     let page = pages[pageName];
-    let url = page.url;
+    let language = getLanguage(settings);
+    let url = getUrl(page, language);
     // 학과를 선택하지 않았다면 pages.json에 적힌 설정 페이지가 열린다
     if (pageName === "나의 학과" && majors[settings.major]) {
-        url = majors[settings.major];
+        url = getUrl(majors[settings.major], language);
     }
-    setPageButtonElement(element, pageName, url, page.image, settings.theme);
+    setPageButtonElement(element, getName(page, language), url, page.image, settings.theme);
 }
 
 function setPageButtonElement(element, linkName, url, image, theme) {

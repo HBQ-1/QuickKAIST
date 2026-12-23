@@ -1,127 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>QuickKAIST 설정 페이지</title>
+    <title>QuickKAIST</title>
     <link rel="stylesheet" href="../css/settings.css">
 </head>
 <body>
-<!-- dark mode settings -->
-<div class="container">
+<!-- data-text가 붙은 곳의 문구는 settings.js가 고른 언어에 맞게 채운다 -->
+<div class="container" id="container">
+    <div class="language">
+        <h3 data-text="language"></h3>
+        <div id="language-button"></div>
+    </div>
     <div class="theme-color">
-        <div>
-            <h3>테마 선택: 확장프로그램의 색상 변경</h3>
-        </div>
+        <h3 data-text="theme"></h3>
         <div id="theme-color-button"></div>
     </div>
     <div class="button-select-department">
-        <div>
-            <h3><label for="select-major-button">학과 선택: '나의 학과' 선택시 자신의 학과 홈페이지로 접속</label></h3>
-        </div>
+        <h3><label for="select-major-button" data-text="department"></label></h3>
         <div id="form-department">
             <select id="select-major-button">
-                <option value="나의 학과">나의 학과</option>
+                <option value="" data-text="departmentPlaceholder"></option>
             </select>
         </div>
     </div>
-    <div class="options-notice"></div>
-    <div class="button-link">
-        <div>
-            <h3>1번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-1"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>2번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-2"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>3번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-3"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>4번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-4"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>5번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-5"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>6번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-6"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>7번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-7"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>8번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-8"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>9번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-9"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>10번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-10"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>11번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-11"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>12번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-12"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>13번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-13"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>14번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-14"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>15번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-15"></div>
-    </div>
-    <div class="button-link">
-        <div>
-            <h3>16번 바로가기 변경</h3>
-        </div>
-        <div id="button-link-16"></div>
-    </div>
+    <!-- 1~16번 바로가기 변경 칸은 settings.js가 여기에 추가한다 -->
 </div>
+<div class="descriptions">
+    <h3 data-text="descriptions"></h3>
+    <dl id="page-descriptions"></dl>
+</div>
+<script type="text/javascript" src="../javascript/language.js"></script>
 <script type="text/javascript" src="../javascript/pages.js"></script>
 <script type="text/javascript" src="../javascript/settings.js"></script>
 </body>
