@@ -1,4 +1,4 @@
-@import url(http://fonts.googleapis.com/earlyaccess/nanumgothic.css);
+@import url(https://fonts.googleapis.com/earlyaccess/nanumgothic.css);
 
 body {
 	background-color: white;
@@ -15,10 +15,7 @@ body {
 	margin-bottom: 4px;
 }
 
-/* 로고 색은 그대로 두고, 다크 모드에서도 보이도록 흰 바탕을 깐다 */
-.kaistLogo {
-	background-color: white;
-	border-radius: 5px;
+.wordmark {
 	height: 24px;
 	padding: 3px 6px;
 }

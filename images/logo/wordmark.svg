@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 96" role="img" aria-label="QuickKAIST">
+  <g fill="none" stroke="#1f6fb2" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="40" cy="45" r="30"/>
+    <path d="M94 38V60a14 14 0 0 0 28 0V38M122 38V75M144 38V75M192 43.4A18.5 18.5 0 1 0 192 69.6M214 15V75M238 38L215 60M223 53L240 75"/>
+    <circle cx="144" cy="17" r="8" fill="#1f6fb2" stroke="none"/>
+    <path d="M270 15V75M305 15L271 51M283 40L307 75M323 75L347 15L371 75M332 56H362M390 15V75M441 24C435 18 428 15 422 15C413 15 407 21 407 29C407 39 415 42 424 45C434 48 442 52 442 61C442 70 434 75 424 75C416 75 410 72 406 66M458 15H500M479 15V75"/>
+    <path d="M43 48L62 67" stroke="#f0a500"/>
+    <path d="M78 83V55L50 83Z" fill="#f0a500" stroke="#f0a500" stroke-width="4"/>
+  </g>
+</svg>

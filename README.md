@@ -37,9 +37,13 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 | Taxi | 택시를 함께 탈 KAIST 구성원을 찾는 서비스 | **Taxi**: Find other KAIST members to share a taxi with | **Taxi**：寻找一起拼出租车的 KAIST 成员 |
 | 홈페이지 | KAIST 공식 홈페이지 | **KAIST Home**: Official KAIST website | **KAIST 主页**：KAIST 官方网站 |
 
+## 개인정보
+
+개인정보를 수집하거나 개발자에게 전송하지 않습니다. 자세한 내용은 [개인정보 처리방침](PRIVACY.md)에 있습니다.
+
 ## 설치 방법
 
-1. 이 페이지에서 **Code → Download ZIP**을 눌러 내려받고 압축을 풉니다.
+1. [Releases](https://github.com/HBQ-1/QuickKAIST/releases)에서 `QuickKAIST-버전.zip`을 내려받아 압축을 풉니다.
 2. 크롬 주소창에 `chrome://extensions`를 입력합니다.
 3. 오른쪽 위의 **개발자 모드**를 켭니다.
 4. **압축해제된 확장 프로그램을 로드합니다**를 누르고, `manifest.json`이 들어 있는 폴더를 선택합니다.
@@ -57,7 +61,7 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 
 이 프로젝트는 Jeongin Lee([@jil8885](https://github.com/jil8885))의 [QuickHanyang](https://github.com/jil8885/QuickHanyang)을 fork하여 수정한 것입니다. 원작은 [Creative Commons Attribution 3.0 Unported(CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/) 라이선스로 공개되었습니다.
 
-팝업에 표시되는 KAIST 로고(`images/logo/kaist_wordmark.png`)의 권리는 KAIST에 있으며, 위 라이선스에 포함되지 않습니다.
+로고와 메뉴 아이콘은 직접 그린 것이며, KAIST 공식 로고를 사용하지 않습니다.
 
 원작에서 바꾼 내용은 다음과 같습니다.
 

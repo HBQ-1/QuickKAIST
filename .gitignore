@@ -2,3 +2,6 @@
 .idea/
 
 .DS_Store
+
+# 배포용으로 만든 파일
+release/

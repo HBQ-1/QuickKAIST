@@ -44,6 +44,7 @@ function setPageButtonElement(element, linkName, url, image, theme) {
 
 function applyDarkTheme() {
     document.body.style.backgroundColor = '#1e1e1e';
+    document.getElementById("wordmarkImage").src = "../images/logo/wordmark_dark.svg";
     document.getElementById("settingsButtonImage").style.filter = "invert(100%)";
     document.getElementById("repositoryButtonImage").style.filter = "invert(100%)";
     document.getElementById("semester-timer").style.filter = "invert(100%)";
