@@ -4,9 +4,23 @@ body {
 	background-color: white;
 	font-family: 'Noto Sans KR', sans-serif;
 	font-weight: 300;
-	width: 300px;
-	height: 420px;
+	width: 400px;
 	word-break: keep-all;
+}
+
+.header-sub-container {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 4px;
+}
+
+/* 로고 색은 그대로 두고, 다크 모드에서도 보이도록 흰 바탕을 깐다 */
+.kaistLogo {
+	background-color: white;
+	border-radius: 5px;
+	height: 24px;
+	padding: 3px 6px;
 }
 
 .buttonBox {
@@ -37,8 +51,10 @@ body {
     font-weight: bold;
 	word-break: keep-all;
     display: grid;
-	grid-template-columns: 100px 100px 100px;
-	grid-template-rows: 120px 120px 120px 20px;
+	/* 크롬 팝업은 높이가 600px까지만 표시되므로 4줄이 모두 들어가는 높이로 맞춘다 */
+	grid-template-columns: repeat(4, 100px);
+	grid-template-rows: repeat(4, 110px);
+	margin-bottom: 10px;
 }
 
 .semester-timer {
@@ -75,6 +91,9 @@ body {
 	height: 50px;
 	margin-top: 10px;
 	width: 50px;
+}
+.menu-button > p {
+	margin: 6px 0;
 }
 .menu-button > a > p {
 	font-family: 'Nanum Gothic', serif;

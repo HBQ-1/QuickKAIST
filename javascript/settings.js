@@ -9,9 +9,10 @@ window.addEventListener('load', async function() {
     ]);
 
     createThemeButtons();
+    applyTheme(settings.theme);
     createMajorOptions(Object.keys(majors), settings.major);
-    for (let i = 1; i <= 9; i++) {
-        createPageOptions(i, Object.keys(pages));
+    for (let i = 1; i <= defaultPages.length; i++) {
+        createPageOptions(i, Object.keys(pages), getPageName(i, pages, settings));
     }
 });
 
@@ -22,10 +23,23 @@ function createThemeButtons() {
         selectThemeButton.textContent = theme;
         selectThemeButton.addEventListener('click', function() {
             chrome.storage.sync.set({theme: theme}, function() {
-                console.log('Theme set to ' + theme);
+                applyTheme(theme);
             });
         });
         themeColor.appendChild(selectThemeButton);
+    });
+}
+
+// 설정 화면에 테마를 바로 적용한다
+function applyTheme(theme = "Light") {
+    document.body.classList.toggle('dark', theme === 'Dark');
+    markSelected(document.getElementById('theme-color-button'), theme);
+}
+
+// 버튼 묶음에서 지금 고른 버튼만 색으로 표시한다
+function markSelected(element, name) {
+    element.querySelectorAll('button').forEach(function(button) {
+        button.classList.toggle('selected', button.textContent === name);
     });
 }
 
@@ -56,7 +70,7 @@ function createMajorOptions(majorList, savedMajor) {
     selectMajorElement.parentNode.appendChild(button);
 }
 
-function createPageOptions(itemPosition, pageList) {
+function createPageOptions(itemPosition, pageList, selectedPage) {
     let element = document.getElementById(`button-link-${itemPosition}`);
     pageList.forEach(function(page) {
         let pageButton = document.createElement('button');
@@ -64,9 +78,10 @@ function createPageOptions(itemPosition, pageList) {
         pageButton.className = "page-button";
         pageButton.addEventListener('click', function() {
             chrome.storage.sync.set({[`Page${itemPosition}`]: page}, function() {
-                console.log('Page set to ' + page);
+                markSelected(element, page);
             });
         });
         element.appendChild(pageButton);
     });
+    markSelected(element, selectedPage);
 }

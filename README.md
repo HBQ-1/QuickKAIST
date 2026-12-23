@@ -1,6 +1,6 @@
 # QuickKAIST
 
-<img src="images/logo/logo_128.png" alt="QuickKAIST 로고" width="96">
+<img src="images/logo/logo.svg" alt="QuickKAIST 로고" width="96">
 
 KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 프로그램입니다.
 
@@ -8,8 +8,8 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 
 ## 주요 기능
 
-- **바로가기 버튼 9개**: 포탈, KLMS, 메일, 도서관, OTL, 나의 학과, 식단, 셔틀버스, 아라
-- **버튼 바꾸기**: 설정에서 학사일정, 학사공지, ERP, 생활관, 클리닉, 체육시설, Taxi, 홈페이지로 바꿀 수 있습니다.
+- **바로가기 버튼 16개(4x4)**: 포탈, KLMS, 메일, 도서관, OTL, 나의 학과, 식단, 셔틀버스, 아라, 학사일정, 학사공지, ERP, 생활관, 클리닉, 체육시설, Taxi
+- **버튼 바꾸기**: 설정에서 칸마다 원하는 메뉴를 고를 수 있습니다. 기본 화면에 없는 KAIST 홈페이지도 넣을 수 있습니다.
 - **나의 학과**: 학과를 선택하면 해당 학과 홈페이지로 바로 연결됩니다.
 - **개강·종강 타이머**: KAIST 학사일정에 맞춰 봄학기와 가을학기의 개강·종강까지 남은 시간을 보여 줍니다.
 - **라이트·다크 테마**
@@ -32,6 +32,8 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 ## 원작자와 라이선스
 
 이 프로젝트는 Jeongin Lee([@jil8885](https://github.com/jil8885))의 [QuickHanyang](https://github.com/jil8885/QuickHanyang)을 fork하여 수정한 것입니다. 원작은 [Creative Commons Attribution 3.0 Unported(CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/) 라이선스로 공개되었습니다.
+
+팝업에 표시되는 KAIST 로고(`images/logo/kaist_wordmark.png`)의 권리는 KAIST에 있으며, 위 라이선스에 포함되지 않습니다.
 
 원작에서 바꾼 내용은 다음과 같습니다.
 

@@ -1,6 +1,3 @@
-// 설정에서 바꾸지 않았을 때 보여 줄 기본 버튼 9개 (왼쪽 위부터 순서대로)
-const defaultPages = ["포탈", "KLMS", "메일", "도서관", "OTL", "나의 학과", "식단", "셔틀버스", "아라"];
-
 window.addEventListener('DOMContentLoaded', async function() {
     // 메뉴 주소, 학과 주소, 사용자가 저장한 설정을 한꺼번에 불러온다
     const [pages, majors, settings] = await Promise.all([
@@ -9,7 +6,7 @@ window.addEventListener('DOMContentLoaded', async function() {
         chrome.storage.sync.get(null)
     ]);
 
-    for (let i = 1; i <= 9; i++) {
+    for (let i = 1; i <= defaultPages.length; i++) {
         createPageButton(document.getElementById(`menu-button-${i}`), i, pages, majors, settings);
     }
     if (settings.theme === 'Dark') {
@@ -18,12 +15,7 @@ window.addEventListener('DOMContentLoaded', async function() {
 });
 
 function createPageButton(element, buttonIndex, pages, majors, settings) {
-    // 저장한 메뉴가 없거나 더 이상 없는 메뉴라면 기본 메뉴를 사용한다
-    let pageName = settings[`Page${buttonIndex}`];
-    if (!pages[pageName]) {
-        pageName = defaultPages[buttonIndex - 1];
-    }
-
+    let pageName = getPageName(buttonIndex, pages, settings);
     let page = pages[pageName];
     let url = page.url;
     // 학과를 선택하지 않았다면 pages.json에 적힌 설정 페이지가 열린다

@@ -9,8 +9,7 @@ body {
 
 .container {
 	display: grid;
-	grid-template-columns: 1fr 1fr 1fr;
-	grid-template-rows: 100px 1fr 1fr 1fr;
+	grid-template-columns: repeat(4, 1fr);
 }
 .theme-color {
 	grid-column: span 1;
@@ -76,4 +75,25 @@ select:active {
 select:focus{
 	border: 1px solid #0e4a84;
 	outline: 0;
+}
+
+/* 다크 모드 */
+body.dark {
+	background-color: #1e1e1e;
+	color: white;
+	color-scheme: dark;
+}
+body.dark button,
+body.dark select {
+	background-color: #2b2b2b;
+	border-color: #7f7f7f;
+	color: white;
+}
+
+/* 지금 고른 버튼과 마우스를 올린 버튼 */
+button.selected,
+body.dark button.selected,
+body.dark button:hover {
+	background-color: #0e4a84;
+	color: white;
 }
