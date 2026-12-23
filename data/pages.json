@@ -8,9 +8,9 @@
       "zh": "门户"
     },
     "description": {
-      "ko": "공지를 확인하고 여러 학교 시스템으로 이동하는 KAIST 포털",
-      "en": "KAIST portal for notices and links to campus systems",
-      "zh": "KAIST 门户网站，可查看通知并进入各校内系统"
+      "ko": "학내 공지를 확인하고 각종 학교 시스템으로 이동하는 포털",
+      "en": "Campus notices and access to KAIST's online systems",
+      "zh": "查看校内通知，进入各类校内系统"
     }
   },
   "KLMS": {
@@ -52,7 +52,7 @@
     "description": {
       "ko": "자료 검색, 대출 연장, 협업공간 예약",
       "en": "Search the collection, renew loans, and book group study rooms",
-      "zh": "检索馆藏、续借图书、预约讨论空间"
+      "zh": "检索馆藏、续借图书、预约研讨空间"
     }
   },
   "OTL": {
@@ -66,7 +66,7 @@
     "description": {
       "ko": "시간표를 짜고 강의 후기를 보는 서비스",
       "en": "Plan your timetable and read course reviews",
-      "zh": "制定课程表并查看课程评价"
+      "zh": "安排课表、查看课程评价"
     }
   },
   "나의 학과": {
@@ -79,8 +79,8 @@
     },
     "description": {
       "ko": "설정에서 고른 학과의 홈페이지 (고르지 않았다면 이 설정 화면이 열림)",
-      "en": "Website of the department you chose in settings (opens this settings page if none is chosen)",
-      "zh": "打开在设置中选择的院系网站（未选择时打开此设置页面）"
+      "en": "Your department's website (opens this settings page until you choose one)",
+      "zh": "所选院系的网站（未选择时打开此设置页面）"
     }
   },
   "식단": {
@@ -95,7 +95,7 @@
     "description": {
       "ko": "교내 식당의 메뉴",
       "en": "Campus cafeteria menus",
-      "zh": "校内食堂菜单"
+      "zh": "查看校内各食堂的菜单"
     }
   },
   "셔틀버스": {
@@ -110,7 +110,7 @@
     "description": {
       "ko": "셔틀버스 노선과 시간표",
       "en": "Shuttle bus routes and timetables",
-      "zh": "校车路线和时刻表"
+      "zh": "查看校车路线和时刻表"
     }
   },
   "아라": {
@@ -124,7 +124,7 @@
     "description": {
       "ko": "학생 동아리 SPARCS가 운영하는 KAIST 온라인 커뮤니티",
       "en": "KAIST online community run by the student club SPARCS",
-      "zh": "由学生社团 SPARCS 运营的 KAIST 在线社区"
+      "zh": "由学生社团 SPARCS 运营的 KAIST 校内网络社区"
     }
   },
   "학사일정": {
@@ -138,8 +138,8 @@
     },
     "description": {
       "ko": "개강, 종강 등 학기별 주요 일정",
-      "en": "Academic calendar with key semester dates",
-      "zh": "开学、学期结束等各学期重要日程"
+      "en": "Key dates for each semester",
+      "zh": "开学、期末等各学期的重要日期"
     }
   },
   "학사공지": {
@@ -153,7 +153,7 @@
     },
     "description": {
       "ko": "학사 관련 공지사항",
-      "en": "Academic notices",
+      "en": "Academic announcements",
       "zh": "教务相关通知"
     }
   },
@@ -167,7 +167,7 @@
     },
     "description": {
       "ko": "학사, 연구, 행정 업무를 처리하는 통합 정보 시스템",
-      "en": "Integrated system for academic, research, and administrative work",
+      "en": "Integrated system for academic, research, and administrative tasks",
       "zh": "处理教务、科研和行政事务的综合信息系统"
     }
   },
@@ -197,7 +197,7 @@
     "description": {
       "ko": "교내 KAIST 클리닉의 진료 시간 확인과 예약",
       "en": "Hours and appointments for the on-campus KAIST Clinic",
-      "zh": "查看校内 KAIST 诊所的门诊时间并预约"
+      "zh": "查看校医院（KAIST Clinic）的门诊时间并预约"
     }
   },
   "체육시설": {
@@ -225,8 +225,8 @@
     },
     "description": {
       "ko": "택시를 함께 탈 KAIST 구성원을 찾는 서비스",
-      "en": "Find KAIST members to share a taxi with",
-      "zh": "寻找 KAIST 成员一起拼乘出租车"
+      "en": "Find other KAIST members to share a taxi with",
+      "zh": "寻找一起拼出租车的 KAIST 成员"
     }
   },
   "홈페이지": {
