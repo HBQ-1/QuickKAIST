@@ -5,6 +5,7 @@
     "description": "KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모았습니다.",
     "icons": {
         "16": "./images/logo/logo_16.png",
+        "24": "./images/logo/logo_24.png",
         "32": "./images/logo/logo_32.png",
         "48": "./images/logo/logo_48.png",
         "128": "./images/logo/logo_128.png"
@@ -13,6 +14,7 @@
         "default_popup": "./html/index.html",
         "default_icon": {
             "16": "./images/logo/logo_16.png",
+            "24": "./images/logo/logo_24.png",
             "32": "./images/logo/logo_32.png"
         }
     },

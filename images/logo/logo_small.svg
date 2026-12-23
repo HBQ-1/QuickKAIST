@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="QuickKAIST">
+  <rect width="128" height="128" rx="20" fill="#1f6fb2"/>
+  <g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Quick -->
+    <g transform="translate(4 6) scale(.475 .64)">
+      <circle cx="40" cy="45" r="30"/>
+      <path d="M94 38V60a14 14 0 0 0 28 0V38M122 38V75M144 38V75M192 43.4A18.5 18.5 0 1 0 192 69.6M214 15V75M238 38L215 60M223 53L240 75"/>
+      <circle cx="144" cy="17" r="8" fill="#fff" stroke="none"/>
+      <path d="M43 48L62 67" stroke="#ffd166"/>
+      <path d="M78 83V55L50 83Z" fill="#ffd166" stroke="#ffd166" stroke-width="4"/>
+    </g>
+    <!-- KAIST -->
+    <g transform="translate(-116 61) scale(.475 .64)">
+      <path d="M264 15V75M299 15L265 51M277 40L301 75M317 75L341 15L365 75M326 56H356M384 15V75M435 24C429 18 422 15 416 15C407 15 401 21 401 29C401 39 409 42 418 45C428 48 436 52 436 61C436 70 428 75 418 75C410 75 404 72 400 66M452 15H494M473 15V75"/>
+    </g>
+  </g>
+</svg>
