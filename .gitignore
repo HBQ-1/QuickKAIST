@@ -5,3 +5,6 @@
 
 # 배포용으로 만든 파일
 release/
+
+# 시험할 때 저장한 화면 사진
+tests/output/
