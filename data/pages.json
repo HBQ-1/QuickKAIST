@@ -243,5 +243,77 @@
       "en": "Official KAIST website",
       "zh": "KAIST 官方网站"
     }
+  },
+  "캠퍼스맵": {
+    "url": "https://www.kaist.ac.kr/site/map/index.html",
+    "urlEn": "https://www.kaist.ac.kr/Upload/map/Campus_Map_2023.pdf",
+    "image": "../images/menu/map.svg",
+    "name": {
+      "ko": "캠퍼스맵",
+      "en": "Map",
+      "zh": "校园地图"
+    },
+    "description": {
+      "ko": "건물, 식당, 편의시설의 위치를 찾는 지도",
+      "en": "Campus map with building names in English (PDF)",
+      "zh": "校园地图，标有各建筑的英文名称（PDF）"
+    }
+  },
+  "대학원 총학": {
+    "url": "https://www.kaistgsa.org/",
+    "image": "../images/menu/gsa.svg",
+    "name": {
+      "ko": "대학원 총학",
+      "en": "GSA",
+      "zh": "研究生会"
+    },
+    "description": {
+      "ko": "대학원 총학생회의 공지와 대학원생 지원 서비스",
+      "en": "Graduate Student Association: notices and services for graduate students",
+      "zh": "研究生会（GSA）的通知和研究生服务"
+    }
+  },
+  "상담센터": {
+    "url": "https://kmcg.kaist.ac.kr/userSite/default.asp",
+    "urlEn": "https://kmcg.kaist.ac.kr/userSite/eng/sub01.asp",
+    "image": "../images/menu/counseling.svg",
+    "name": {
+      "ko": "상담센터",
+      "en": "Counseling",
+      "zh": "心理咨询"
+    },
+    "description": {
+      "ko": "심리 상담을 신청하는 KAIST 마인드 케어 & 성장센터",
+      "en": "Counseling at the KAIST Mind Care & Growth Center",
+      "zh": "KAIST Mind Care & Growth Center 的心理咨询服务"
+    }
+  },
+  "채용정보": {
+    "url": "https://career.kaist.ac.kr/",
+    "image": "../images/menu/career.svg",
+    "name": {
+      "ko": "채용정보",
+      "en": "Careers",
+      "zh": "招聘信息"
+    },
+    "description": {
+      "ko": "KAIST 학생을 위한 기업 채용 정보와 채용 일정",
+      "en": "Job postings and recruiting schedules for KAIST students",
+      "zh": "面向 KAIST 学生的企业招聘信息和日程"
+    }
+  },
+  "VPN": {
+    "url": "https://kvpn.kaist.ac.kr/",
+    "image": "../images/menu/vpn.svg",
+    "name": {
+      "ko": "VPN",
+      "en": "VPN",
+      "zh": "VPN"
+    },
+    "description": {
+      "ko": "학교 밖에서 교내 네트워크의 자료와 서비스에 접속",
+      "en": "Access campus network resources from off campus",
+      "zh": "在校外访问校内网络的资源和服务"
+    }
   }
 }

@@ -49,6 +49,9 @@ function testFiles() {
     const wrongPaths = manifestPaths.filter(file => /^[./]/.test(file) || !fs.existsSync(path.join(extensionFolder, file)));
     check("manifest.json의 경로가 ./ 없이 적혀 있고 파일이 있음", wrongPaths.length === 0, wrongPaths);
 
+    const newPages = ["캠퍼스맵", "대학원 총학", "상담센터", "채용정보", "VPN"];
+    check("기본 화면에 없는 메뉴를 설정에서 고를 수 있음", newPages.every(key => pages[key]), newPages.filter(key => !pages[key]));
+
     const wrongPages = Object.entries(pages).filter(([, page]) =>
         !page.url || !fs.existsSync(path.join(extensionFolder, "html", page.image)) ||
         languages.some(language => !page.name[language] || !page.description[language]));
@@ -151,10 +154,12 @@ function startBrowser(profileFolder) {
             throw new Error(`기다리던 화면이 나오지 않음: ${pageFunction}`);
         }
         // 뒤에 있는 탭에서는 색이나 크기가 바뀌는 효과가 멈추므로, 앞으로 가져와 효과가 끝나기를 기다린다
+        // 글꼴이 늦게 도착하면 글씨 폭이 바뀌므로 글꼴도 기다린다
         async function settle() {
             await send("Page.bringToFront", {}, sessionId);
             await run(async () => {
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                await document.fonts.ready;
                 await Promise.allSettled(document.getAnimations().map(animation => animation.finished));
             });
         }
@@ -455,6 +460,33 @@ async function testPopupHover(browser) {
     }
 }
 
+// 5. 기본 화면에 없는 메뉴까지 모든 메뉴의 이름이 팝업 버튼에 들어가는지 확인한다
+async function testMenuNames(browser) {
+    const pages = readJson("data/pages.json");
+    const keys = Object.keys(pages);
+    const baseUrl = await browser.installExtension();
+    const settings = await browser.openPage(baseUrl + "settings.html");
+    await settings.waitUntil(() => document.title !== "");
+    for (const language of languages) {
+        for (let start = 0; start < keys.length; start += slotCount) {
+            const shown = Array.from({ length: slotCount }, (_, i) => keys[(start + i) % keys.length]);
+            await settings.run(values => chrome.storage.sync.set(values),
+                { language, ...Object.fromEntries(shown.map((key, i) => [`Page${i + 1}`, key])) });
+            const popup = await browser.openPage(baseUrl + "index.html");
+            await popup.waitUntil(popupReady, slotCount);
+            await popup.settle();
+            const names = await popup.run(() => [...document.querySelectorAll(".menu-button")].map(button => {
+                const text = document.createRange();
+                text.selectNodeContents(button.querySelector("p"));
+                return { name: button.innerText, width: text.getBoundingClientRect().width, lines: text.getClientRects().length, room: button.clientWidth };
+            }));
+            // 마우스를 올리면 1.15배로 커진다
+            const wrong = names.filter((item, i) => item.name !== pages[shown[i]].name[language] || item.lines !== 1 || item.width * 1.15 > item.room);
+            check(`${language} 메뉴 이름 ${start + 1}번째부터: 커져도 버튼 안에 한 줄로 들어감`, !wrong.length, wrong);
+        }
+    }
+}
+
 // 시험마다 임시 프로필과 크롬을 따로 쓰므로 동시에 실행해도 서로 영향을 주지 않는다
 async function runInBrowser(test) {
     const profileFolder = fs.mkdtempSync(path.join(os.tmpdir(), "quickkaist-test-"));
@@ -481,7 +513,7 @@ async function main() {
     testFiles();
     fs.mkdirSync(outputFolder, { recursive: true });
 
-    const results = await Promise.allSettled([testScreens, testOverlaps, testPopupHover].map(runInBrowser));
+    const results = await Promise.allSettled([testScreens, testOverlaps, testPopupHover, testMenuNames].map(runInBrowser));
     const errors = results.filter(result => result.status === "rejected").map(result => result.reason.message);
     if (errors.length) {
         throw new Error(errors.join("\n     "));

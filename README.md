@@ -9,7 +9,7 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 ## 주요 기능
 
 - **바로가기 버튼 16개(4x4)**: 포탈, KLMS, 메일, 도서관, OTL, 나의 학과, 식단, 셔틀버스, 아라, 학사일정, 학사공지, ERP, 생활관, 클리닉, 체육시설, Taxi
-- **버튼 바꾸기**: 설정에서 칸마다 원하는 메뉴를 고를 수 있습니다. 기본 화면에 없는 KAIST 홈페이지도 넣을 수 있습니다. 다른 칸에서 이미 쓰는 메뉴는 연한 파란색과 칸 번호로 표시하고, 겹치는 칸이 있으면 알려 줍니다.
+- **버튼 바꾸기**: 설정에서 칸마다 원하는 메뉴를 고를 수 있습니다. 기본 화면에 없는 홈페이지, 캠퍼스맵, 대학원 총학, 상담센터, 채용정보, VPN도 넣을 수 있습니다. 다른 칸에서 이미 쓰는 메뉴는 연한 파란색과 칸 번호로 표시하고, 겹치는 칸이 있으면 알려 줍니다.
 - **나의 학과**: 학과를 선택하면 해당 학과 홈페이지로 바로 연결됩니다.
 - **개강·종강 타이머**: KAIST 학사일정에 맞춰 봄학기와 가을학기의 개강·종강까지 남은 시간을 보여 줍니다.
 - **라이트·다크 테마**
@@ -36,6 +36,11 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 | 체육시설 | 스포츠컴플렉스와 교내 체육시설 이용 안내 | **Sports**: Guide to the Sports Complex and other campus sports facilities | **体育设施**：体育中心及校内体育设施使用指南 |
 | Taxi | 택시를 함께 탈 KAIST 구성원을 찾는 서비스 | **Taxi**: Find other KAIST members to share a taxi with | **Taxi**：寻找一起拼出租车的 KAIST 成员 |
 | 홈페이지 | KAIST 공식 홈페이지 | **KAIST Home**: Official KAIST website | **KAIST 主页**：KAIST 官方网站 |
+| 캠퍼스맵 | 건물, 식당, 편의시설의 위치를 찾는 지도 | **Map**: Campus map with building names in English (PDF) | **校园地图**：校园地图，标有各建筑的英文名称（PDF） |
+| 대학원 총학 | 대학원 총학생회의 공지와 대학원생 지원 서비스 | **GSA**: Graduate Student Association: notices and services for graduate students | **研究生会**：研究生会（GSA）的通知和研究生服务 |
+| 상담센터 | 심리 상담을 신청하는 KAIST 마인드 케어 & 성장센터 | **Counseling**: Counseling at the KAIST Mind Care & Growth Center | **心理咨询**：KAIST Mind Care & Growth Center 的心理咨询服务 |
+| 채용정보 | KAIST 학생을 위한 기업 채용 정보와 채용 일정 | **Careers**: Job postings and recruiting schedules for KAIST students | **招聘信息**：面向 KAIST 学生的企业招聘信息和日程 |
+| VPN | 학교 밖에서 교내 네트워크의 자료와 서비스에 접속 | **VPN**: Access campus network resources from off campus | **VPN**：在校外访问校内网络的资源和服务 |
 
 ## 개인정보
 
