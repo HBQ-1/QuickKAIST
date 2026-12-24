@@ -4,8 +4,22 @@ body {
 	background-color: white;
 	font-family: 'Noto Sans KR', sans-serif;
 	font-weight: 300;
-	width: 400px;
+	width: calc(var(--grid-size) * 100px);
 	word-break: keep-all;
+}
+
+/* 버튼 배열. index.js가 body에 grid-3, grid-4, grid-5 가운데 하나를 붙인다 */
+/* 크롬 팝업은 높이가 600px까지만 표시되므로 5x5는 버튼과 아이콘을 줄인다 */
+body {
+	--grid-size: 4;
+	--row-height: 110px;
+}
+body.grid-3 {
+	--grid-size: 3;
+}
+body.grid-5 {
+	--grid-size: 5;
+	--row-height: 94px;
 }
 
 .header-sub-container {
@@ -48,9 +62,8 @@ body {
     font-weight: bold;
 	word-break: keep-all;
     display: grid;
-	/* 크롬 팝업은 높이가 600px까지만 표시되므로 4줄이 모두 들어가는 높이로 맞춘다 */
-	grid-template-columns: repeat(4, 100px);
-	grid-template-rows: repeat(4, 110px);
+	grid-auto-rows: var(--row-height);
+	grid-template-columns: repeat(var(--grid-size), 100px);
 	margin-bottom: 10px;
 }
 
@@ -66,6 +79,9 @@ body {
 	align-items: center;
 	border: 2px solid #000;
 }
+.grid-3 .semester-timer {
+	font-size: 13px;
+}
 
 .menu-button {
 	border-radius: 10%;
@@ -76,9 +92,6 @@ body {
     text-align: center;
     border: 2px solid #ffffffff;
 }
-.menu-button:hover {
-	border: 2px solid #1d2475;
-}
 .menu-button > a {
 	color: black;
 	display: block;
@@ -87,34 +100,40 @@ body {
 	text-decoration: none;
 }
 .menu-button > img {
+	display: block;
 	height: 50px;
-	margin-top: 10px;
+	margin: 10px auto 0;
 	width: 50px;
 }
-/* 내 링크의 긴 이름은 두 줄까지 보여 준다. 양옆을 비워 두면 글씨가 커져도 버튼 밖으로 나가지 않는다 */
+/* 내 링크의 긴 이름은 두 줄까지 보여 준다. 양옆을 비워 두면(margin) 글씨가 커져도 버튼 밖으로 나가지 않는다 */
 .menu-button > p {
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 2;
 	display: -webkit-box;
-	margin: 6px 0;
+	line-height: 14px; /* 정해 두지 않으면 중국어 글꼴에서 줄이 높아져 두 줄 이름이 넘친다 */
+	margin: 6px 6px 0;
 	overflow: hidden;
 	overflow-wrap: anywhere;
-	padding: 0 6px;
 	word-break: normal;
 }
-/* 키보드의 Tab으로 고른 버튼 */
-.menu-button:focus-visible {
+.grid-5 .menu-button > img {
+	height: 38px;
+	margin-top: 6px;
+	width: 38px;
+}
+.grid-5 .menu-button > p {
+	margin-top: 5px;
+}
+/* 방향키나 마우스로 고른 버튼. 이미지와 글씨만 커지고 칸의 크기는 그대로라서 옆 버튼이 밀리지 않는다 */
+.menu-button:focus {
 	outline: 3px solid #4a90d9;
 }
-/* 마우스를 올리거나 키보드로 고르면 이미지와 글씨만 커진다. 칸의 크기는 그대로라서 옆 버튼이 밀리지 않는다 */
 .menu-button > img,
 .menu-button > p {
 	transition: transform 0.15s ease-out;
 }
-.menu-button:hover > img,
-.menu-button:hover > p,
-.menu-button:focus-visible > img,
-.menu-button:focus-visible > p {
+.menu-button:focus > img,
+.menu-button:focus > p {
 	transform: scale(1.15);
 }
 .menu-button > a > p {

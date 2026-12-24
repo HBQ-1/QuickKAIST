@@ -5,7 +5,7 @@ const maxLinkCount = 10;
 const maxImageLength = 7500;
 const imageSize = 96;
 
-// 링크나 아이콘을 저장하고 지울 때마다 onChange를 불러 바로가기 16칸을 다시 그린다
+// 링크나 아이콘을 저장하고 지울 때마다 onChange를 불러 바로가기 칸을 다시 그린다
 function createLinkEditor(pages, settings, texts, language, onChange) {
     const list = document.getElementById('link-list');
     const addButton = document.getElementById('add-link-button');
@@ -97,8 +97,8 @@ function createLinkRow(key, pages, settings, texts, language, onChange) {
             if (!window.confirm(fillText(texts.confirmDelete, {name: saved.name}))) {
                 return;
             }
-            // 이 링크를 넣은 칸은 저장값을 지워 기본 메뉴로 되돌린다
-            const usedSlots = defaultPages.map((_, index) => `Page${index + 1}`).filter(slot => settings[slot] === key);
+            // 이 링크를 넣은 칸은 저장값을 지워 기본 메뉴로 되돌린다. 지금 배열에서 보이지 않는 칸도 포함한다
+            const usedSlots = Object.keys(settings).filter(slot => slot.startsWith("Page") && settings[slot] === key);
             const removedKeys = [key, imageKey, ...usedSlots];
             try {
                 await chrome.storage.sync.remove(removedKeys);

@@ -169,6 +169,8 @@ function startBrowser(profileFolder) {
         }
         async function moveMouse(x, y) {
             await send("Page.bringToFront", {}, sessionId);
+            // 실제 마우스처럼 조금씩 움직인다. 첫 신호는 이전 위치를 몰라 움직인 거리가 0으로 나온다
+            await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + 2, y: y + 2 }, sessionId);
             await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, sessionId);
             await settle();
         }
@@ -458,8 +460,13 @@ async function testPopupHover(browser) {
     };
     const inside = (inner, outer) =>
         inner.left >= outer.left && inner.right <= outer.right && inner.top >= outer.top && inner.bottom <= outer.bottom;
+    // 표시는 마지막에 고른 버튼에 남으므로, 6번 버튼으로 옮겨 다른 버튼을 원래 크기로 되돌린다
+    const moveAway = async () => {
+        const { button } = await popup.run(measure, 6);
+        await popup.moveMouse(button.left + button.width / 2, button.top + button.height / 2);
+    };
     for (const slot of [1, 4, 13, 16]) {
-        await popup.moveMouse(0, 0);
+        await moveAway();
         const before = await popup.run(measure, slot);
         await popup.moveMouse(before.button.left + before.button.width / 2, before.button.top + before.button.height / 2);
         const after = await popup.run(measure, slot);
@@ -472,9 +479,9 @@ async function testPopupHover(browser) {
         if (slot === 4) {
             await popup.screenshot("popup-hover.png");
         }
-        await popup.moveMouse(0, 0);
+        await moveAway();
         const restored = await popup.run(measure, slot);
-        check(`확대: ${slot}번에서 마우스를 치우면 원래 크기로 돌아옴`, JSON.stringify(restored) === JSON.stringify(before), { before, restored });
+        check(`확대: ${slot}번에서 다른 버튼으로 옮기면 원래 크기로 돌아옴`, JSON.stringify(restored) === JSON.stringify(before), { before, restored });
     }
 }
 
@@ -492,6 +499,8 @@ async function testMenuNames(browser) {
                 { language, ...Object.fromEntries(shown.map((key, i) => [`Page${i + 1}`, key])) });
             const popup = await browser.openPage(baseUrl + "index.html");
             await popup.waitUntil(popupReady, slotCount);
+            // 가운데 버튼은 처음부터 커져 있으므로 원래 크기로 되돌리고 잰다
+            await popup.run(() => document.activeElement.blur());
             await popup.settle();
             const names = await popup.run(() => [...document.querySelectorAll(".menu-button")].map(button => {
                 const text = document.createRange();
@@ -509,24 +518,70 @@ async function testMenuNames(browser) {
 // 6. 키보드로 팝업을 쓰고, 설정 화면에서 단축키 상태를 볼 수 있는지 확인한다
 async function testKeyboard(browser) {
     const baseUrl = await browser.installExtension();
-    const popup = await browser.openPage(baseUrl + "index.html");
-    await popup.waitUntil(popupReady, slotCount);
-    const pressTabUntil = async id => {
-        for (let count = 1; count <= 20; count++) {
-            await popup.pressKey("Tab", 9);
-            if (await popup.run(() => document.activeElement.id) === id) {
-                return count;
-            }
-        }
+    // 지금 고른 버튼과 커진 버튼의 번호를 읽는다. 둘은 언제나 같은 버튼 하나여야 한다
+    const readMark = () => {
+        const buttons = [...document.querySelectorAll(".menu-button")];
+        return {
+            focused: buttons.indexOf(document.activeElement) + 1,
+            enlarged: buttons.flatMap((button, i) => getComputedStyle(button.querySelector("img")).transform === "none" ? [] : [i + 1]),
+            outlined: buttons.flatMap((button, i) => getComputedStyle(button).outlineStyle === "solid" ? [i + 1] : [])
+        };
     };
-    await pressTabUntil("menu-button-1");
-    check("키보드: Tab을 누르면 다음 버튼으로 이동", await pressTabUntil("menu-button-6") === 5);
-    await popup.settle();
-    const focused = await popup.run(() => {
-        const button = document.getElementById("menu-button-6");
-        return { outline: getComputedStyle(button).outlineStyle, scale: getComputedStyle(button.querySelector("img")).transform };
+    const isMarked = (mark, slot) => mark.focused === slot && mark.enlarged.join() === String(slot) && mark.outlined.join() === String(slot);
+    const arrowCodes = { Left: 37, Up: 38, Right: 39, Down: 40 };
+
+    let popup;
+    const startSlots = { 3: 5, 5: 13, 4: 6 };
+    for (const size of [3, 5, 4]) {
+        const page = await browser.openPage(baseUrl + "settings.html");
+        await page.waitUntil(() => document.title !== "");
+        await page.run(gridSize => chrome.storage.sync.set({ gridSize }), size);
+        await page.close();
+        popup = await browser.openPage(baseUrl + "index.html");
+        await popup.waitUntil(popupReady, size * size);
+        await popup.settle();
+        const mark = await popup.run(readMark);
+        check(`키보드 ${size}x${size}: 열자마자 가운데(${startSlots[size]}번)에 표시가 있음`, isMarked(mark, startSlots[size]), mark);
+
+        const press = async (...arrows) => {
+            for (const arrow of arrows) {
+                await popup.pressKey("Arrow" + arrow, arrowCodes[arrow]);
+            }
+            return popup.run(() => Number(document.activeElement.id.replace("menu-button-", "")));
+        };
+        const moved = [await press("Right"), await press("Down"), await press("Left"), await press("Up")];
+        const from = startSlots[size];
+        check(`키보드 ${size}x${size}: 방향키로 옆 버튼으로 이동`, moved.join() === [from + 1, from + 1 + size, from + size, from].join(), moved);
+        const all = arrow => Array(size + 1).fill(arrow);
+        const corners = [await press(...all("Left"), ...all("Up")), await press(...all("Right")), await press(...all("Down")), await press(...all("Left"))];
+        check(`키보드 ${size}x${size}: 끝에서는 멈춤`, corners.join() === [1, size, size * size, size * size - size + 1].join(), corners);
+        if (size !== 4) {
+            await popup.close();
+        }
+    }
+
+    // 4x4 팝업에서 마우스, Tab, Enter를 함께 쓴다
+    const [x, y] = await popup.run(() => {
+        const { left, top, width, height } = document.getElementById("menu-button-1").getBoundingClientRect();
+        return [left + width / 2, top + height / 2];
     });
-    check("키보드: 고른 버튼에 테두리가 생기고 커짐", focused.outline === "solid" && focused.scale.includes("1.15"), focused);
+    await popup.moveMouse(x, y);
+    let mark = await popup.run(readMark);
+    check("키보드: 마우스를 움직이면 표시도 그 버튼으로 옮겨 감", isMarked(mark, 1), mark);
+    await popup.pressKey("ArrowRight", 39);
+    await popup.settle();
+    mark = await popup.run(readMark);
+    check("키보드: 마우스가 올라가 있어도 방향키로 고른 버튼만 커짐", isMarked(mark, 2), mark);
+    await popup.run(() => document.getElementById("menu-button-9").dispatchEvent(new MouseEvent("mousemove", { bubbles: true })));
+    mark = await popup.run(readMark);
+    check("키보드: 마우스를 움직이지 않으면 표시가 그대로임", mark.focused === 2, mark);
+    await popup.pressKey("Tab", 9);
+    check("키보드: Tab을 누르면 다음 버튼으로 이동", await popup.run(() => document.activeElement.id) === "menu-button-3");
+    await popup.run(() => document.querySelector(".settingButton").focus());
+    await popup.pressKey("ArrowDown", 40);
+    await popup.settle();
+    mark = await popup.run(readMark);
+    check("키보드: 버튼 밖에서 방향키를 누르면 가운데로 돌아옴", isMarked(mark, 6), mark);
     await popup.screenshot("popup-keyboard.png");
 
     // 학과를 고르지 않은 "나의 학과"는 설정 화면을 열므로 외부 사이트에 접속하지 않고 시험할 수 있다
@@ -759,6 +814,135 @@ async function testMyLinks(browser) {
         document.querySelectorAll(".link-row").length === 9 && !document.getElementById("add-link-button").disabled));
 }
 
+// 8. 팝업을 3x3, 4x4, 5x5로 바꿀 수 있는지 확인한다
+async function testGridSizes(browser) {
+    const texts = readJson("data/languages.json");
+    const pageCount = Object.keys(readJson("data/pages.json")).length;
+    const baseUrl = await browser.installExtension();
+    const settings = await browser.openPage(baseUrl + "settings.html");
+    await settings.waitUntil(settingsReady, "ko", pageCount);
+    const readStorage = () => settings.run(() => chrome.storage.sync.get(null));
+    const readSize = () => settings.run(() => [
+        [...document.querySelectorAll("#grid-size-button .selected")].map(button => button.textContent).join(),
+        document.querySelectorAll("[id^=button-link-]").length
+    ].join());
+    const chooseSize = async size => {
+        await settings.run(size => document.querySelector(`#grid-size-button [data-key="${size}"]`).click(), size);
+        await settings.waitUntil(count => document.querySelectorAll("[id^=button-link-]").length === count, size * size);
+        await settings.settle();
+    };
+    const choosePage = async (slot, key) => {
+        await settings.run((slot, key) => document.querySelector(`#button-link-${slot} [data-key="${key}"]`).click(), slot, key);
+        await settings.waitUntil((slot, key) => document.querySelector(`#button-link-${slot} .selected`)?.dataset.key === key, slot, key);
+    };
+    const reopen = async values => {
+        await settings.run(async values => {
+            await chrome.storage.sync.clear();
+            await chrome.storage.sync.set(values);
+            document.title = "";
+            location.reload();
+        }, values);
+        await settings.waitUntil(settingsReady, values.language || "ko", pageCount);
+    };
+
+    check("배열: 고르지 않으면 4x4", await readSize() === "4x4,16", await readSize());
+    await settings.run(() => { window.notReloaded = true; });
+    for (const size of [5, 3]) {
+        await chooseSize(size);
+        check(`배열 ${size}x${size}: 설정 화면의 칸 수가 바로 바뀜`, await readSize() === `${size}x${size},${size * size}`, await readSize());
+        const lines = await settings.run(() => {
+            const tops = [...document.querySelectorAll("[id^=button-link-]")].map(slot => slot.getBoundingClientRect().top);
+            return tops.map(top => tops.filter(other => Math.abs(other - top) < 5).length);
+        });
+        check(`배열 ${size}x${size}: 설정 화면의 칸도 팝업처럼 ${size}개씩 놓임`, lines.every(count => count === size), lines);
+        const slots = await settings.run(readSlots);
+        check(`배열 ${size}x${size}: 처음에는 겹치는 칸이 없음`, slots.every(slot => slot.note === ""), slots.map(slot => slot.note));
+    }
+
+    // 25번 칸은 3x3에서는 보이지 않지만 저장값은 남아 있어야 한다
+    await chooseSize(5);
+    await choosePage(25, "KLMS");
+    const readNote = () => settings.run(() => document.getElementById("overlap-note-2").textContent);
+    check("배열: 5x5에서는 25번 칸과의 겹침을 알려 줌", await readNote() === "25번이랑 겹칩니다", await readNote());
+    await chooseSize(3);
+    check("배열: 보이지 않는 칸과는 겹친다고 하지 않음", await readNote() === "", await readNote());
+    await chooseSize(5);
+    check("배열: 다시 늘리면 골라 둔 메뉴가 그대로 있음",
+        await settings.run(() => document.querySelector("#button-link-25 .selected")?.dataset.key) === "KLMS");
+    check("배열: 새로고침 없이 바뀜", await settings.run(() => window.notReloaded === true));
+
+    // 보이지 않는 칸에 넣은 내 링크를 지워도 저장값이 남지 않아야 한다
+    await reopen({ gridSize: 3, "link-1": { name: "연구실", url: "https://example.com/", icon: "Q" }, Page25: "link-1", Page1: "link-1" });
+    check("배열: 저장한 배열로 열림", await readSize() === "3x3,9", await readSize());
+    await settings.run(async () => {
+        window.confirm = () => true;
+        document.querySelector(".link-row .delete-link").click();
+        await new Promise(resolve => setTimeout(resolve, 300));
+    });
+    const left = Object.keys(await readStorage());
+    check("배열: 링크를 지우면 보이지 않는 칸의 저장값도 지움", left.join() === "gridSize", left);
+
+    // 가장 긴 이름 두 개를 넣어 언어마다 팝업을 확인한다
+    const longNames = {
+        "link-1": { name: "가".repeat(16), url: "https://example.com/", icon: "Q" }, "link-2": { name: "W".repeat(16), url: "https://example.com/", icon: "Q" }
+    };
+    for (const language of languages) {
+        for (const size of [3, 5]) {
+            const theme = size === 3 ? "Light" : "Dark";
+            await reopen({ language, theme, gridSize: size, ...longNames, Page1: "link-1", Page2: "link-2" });
+            const screen = await settings.run(readSettingsPage);
+            check(`${language} 배열 ${size}x${size}: 설정 화면에 빈 글자와 넘침 없음`, !screen.broken && !screen.overflowing.length && !screen.tooWide, screen);
+            await settings.screenshot(`grid-settings-${language}-${size}.png`);
+
+            const popup = await browser.openPage(baseUrl + "index.html");
+            await popup.waitUntil(popupReady, size * size);
+            await popup.screenshot(`grid-popup-${language}-${size}.png`);
+            const popupScreen = await popup.run(readPopup);
+            check(`${language} 배열 ${size}x${size}: 팝업에 넘침 없음, 높이 ${popupScreen.height}px`,
+                !popupScreen.overflowing.length && popupScreen.height <= maxPopupHeight, popupScreen);
+            const width = await popup.run(() => document.body.offsetWidth);
+            check(`${language} 배열 ${size}x${size}: 팝업 폭이 칸 수에 맞음`, width === size * 100, width);
+
+            // 타이머에 나올 수 있는 가장 긴 문구를 넣어 본다
+            const text = texts[language];
+            const longTime = text.days.replace("{days}", "188") + text.time.replace("{hours}", "23").replace("{minutes}", "59").replace("{seconds}", "59");
+            const timers = await popup.run(messages => messages.map(message => {
+                const timer = document.getElementById("semester-timer");
+                timer.innerText = message;
+                const range = document.createRange();
+                range.selectNodeContents(timer);
+                return [message, range.getClientRects().length, Math.round(range.getBoundingClientRect().width), timer.clientWidth];
+            }), [text.untilStart.replace("{time}", longTime), text.untilEnd.replace("{time}", longTime), text.noSemester]);
+            check(`${language} 배열 ${size}x${size}: 긴 타이머 문구도 한 줄에 들어감`,
+                timers.every(([, lines, width, room]) => lines === 1 && width < room), timers);
+
+            if (size === 5) {
+                const empty = await popup.run(() => [23, 24, 25].map(slot => {
+                    const button = document.getElementById(`menu-button-${slot}`);
+                    return [button.innerText, new URL(button.href).pathname].join();
+                }));
+                check(`${language} 배열 5x5: 빈 칸은 설정 화면을 여는 추가 버튼임`, empty.every(item => item === `${text.addPage},/html/settings.html`), empty);
+            }
+            // 두 줄 이름(1, 2번)과 마지막 버튼이 커져도 버튼 안에 있어야 한다
+            for (const slot of [1, 2, size * size]) {
+                await popup.run(slot => document.getElementById(`menu-button-${slot}`).focus(), slot);
+                await popup.settle();
+                const box = await popup.run(slot => {
+                    const button = document.getElementById(`menu-button-${slot}`);
+                    return [button, button.querySelector("img"), button.querySelector("p")].map(element => {
+                        const { left, top, right, bottom } = element.getBoundingClientRect();
+                        return { left, top, right, bottom };
+                    });
+                }, slot);
+                const [button, image, name] = box;
+                check(`${language} 배열 ${size}x${size}: ${slot}번 버튼이 커져도 글씨와 그림이 버튼 안에 있음`,
+                    image.top >= button.top && image.bottom <= name.top && name.bottom <= button.bottom, box);
+            }
+            await popup.close();
+        }
+    }
+}
+
 // 시험마다 임시 프로필과 크롬을 따로 쓰므로 동시에 실행해도 서로 영향을 주지 않는다
 async function runInBrowser(test) {
     const profileFolder = fs.mkdtempSync(path.join(os.tmpdir(), "quickkaist-test-"));
@@ -786,9 +970,9 @@ async function main() {
     testFiles();
     fs.mkdirSync(outputFolder, { recursive: true });
 
-    // 오래 걸리는 것부터 세 개씩 동시에 실행한다. 남은 메모리가 3GB보다 적으면 컴퓨터가 느려지므로 하나씩 실행한다
-    const parallel = os.freemem() > 3 * 1024 ** 3 ? 3 : 1;
-    const tests = [testScreens, testMyLinks, testOverlaps, testKeyboard, testPopupHover, testMenuNames];
+    // 오래 걸리는 것부터 세 개까지 동시에 실행한다. 컴퓨터가 느려지지 않도록 남은 메모리 1GB마다 하나씩만 늘린다
+    const parallel = Math.min(3, Math.max(1, Math.floor(os.freemem() / 1024 ** 3)));
+    const tests = [testScreens, testMyLinks, testGridSizes, testOverlaps, testKeyboard, testPopupHover, testMenuNames];
     const errors = [];
     async function runNextTests() {
         while (tests.length) {

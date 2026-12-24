@@ -14,6 +14,9 @@ window.addEventListener('DOMContentLoaded', async function() {
     createThemeButtons(texts);
     applyTheme(settings.theme);
     createMajorOptions(majors, settings.major, texts, language);
+    createGridSizeButtons(settings, function() {
+        showPageOptions(pages, settings, texts, language);
+    });
     createShortcutDisplay(texts);
     showPageOptions(pages, settings, texts, language);
     createLinkEditor(pages, settings, texts, language, function() {
@@ -100,6 +103,21 @@ function createMajorOptions(majors, savedMajor, texts, language) {
     selectMajorElement.parentNode.appendChild(button);
 }
 
+// 배열을 바꾸면 onChange를 불러 바로가기 칸을 다시 그린다. 보이지 않게 된 칸의 저장값은 지우지 않는다
+function createGridSizeButtons(settings, onChange) {
+    let element = document.getElementById('grid-size-button');
+    gridSizes.forEach(function(size) {
+        element.appendChild(createButton(String(size), `${size}x${size}`, function() {
+            chrome.storage.sync.set({gridSize: size}, function() {
+                settings.gridSize = size;
+                markSelected(element, String(size));
+                onChange();
+            });
+        }));
+    });
+    markSelected(element, String(getGridSize(settings)));
+}
+
 // 단축키는 크롬의 단축키 페이지에서만 바꿀 수 있다. 여기서는 지금 정해진 키를 보여 주고 그 페이지를 열어 준다
 function createShortcutDisplay(texts) {
     async function showShortcut() {
@@ -116,11 +134,15 @@ function createShortcutDisplay(texts) {
     });
 }
 
-// 바로가기 16칸을 처음부터 다시 그린다. 내 링크를 저장하거나 지웠을 때도 사용한다
+// 바로가기 칸을 처음부터 다시 그린다. 배열을 바꾸거나 내 링크를 저장하고 지웠을 때도 사용한다
 function showPageOptions(menus, settings, texts, language) {
     const pages = addMyLinks(menus, settings);
-    document.getElementById('page-options').replaceChildren();
-    for (let i = 1; i <= defaultPages.length; i++) {
+    const gridSize = getGridSize(settings);
+    const container = document.getElementById('page-options');
+    container.replaceChildren();
+    // 팝업과 같은 위치에서 찾을 수 있게 한 줄에 같은 수만큼 놓는다
+    container.style.gridTemplateColumns = `repeat(${gridSize}, minmax(0, 1fr))`;
+    for (let i = 1; i <= gridSize ** 2; i++) {
         createPageOptions(i, pages, settings, texts, language);
     }
     showSelectedPages(pages, settings, texts);
@@ -156,9 +178,9 @@ function createPageOptions(itemPosition, pages, settings, texts, language) {
     document.getElementById('page-options').appendChild(element);
 }
 
-// 한 칸을 바꾸면 다른 칸의 표시도 달라지므로 16칸을 모두 다시 표시한다
+// 한 칸을 바꾸면 다른 칸의 표시도 달라지므로 모든 칸을 다시 표시한다
 function showSelectedPages(pages, settings, texts) {
-    const selectedPages = defaultPages.map((_, index) => getPageName(index + 1, pages, settings));
+    const selectedPages = getShownPages(pages, settings);
     selectedPages.forEach(function(selectedPage, index) {
         let buttons = document.getElementById(`button-link-${index + 1}`);
         markSelected(buttons, selectedPage);
@@ -171,7 +193,8 @@ function showSelectedPages(pages, settings, texts) {
             button.querySelector('.used-slots').textContent = usedSlots;
         });
 
-        let overlappingSlots = getOtherSlots(selectedPages, selectedPage, index, texts);
+        // 빈 칸끼리는 겹친다고 하지 않는다
+        let overlappingSlots = selectedPage ? getOtherSlots(selectedPages, selectedPage, index, texts) : "";
         document.getElementById(`overlap-note-${index + 1}`).textContent =
             overlappingSlots && fillText(texts.overlaps, {slots: overlappingSlots});
     });

@@ -1,11 +1,20 @@
 // 팝업(index.html)과 설정 화면(settings.html)이 함께 쓰는 코드
 
-// 설정에서 바꾸지 않았을 때 보여 줄 기본 버튼 16개 (왼쪽 위부터 순서대로)
+// 팝업의 버튼 배열. 4는 4x4라는 뜻이다
+const gridSizes = [3, 4, 5];
+
+function getGridSize(settings) {
+    return gridSizes.includes(settings.gridSize) ? settings.gridSize : 4;
+}
+
+// 설정에서 바꾸지 않았을 때 보여 줄 기본 버튼 (왼쪽 위부터 순서대로)
+// 3x3은 앞의 9개, 4x4는 16개를 쓴다. 5x5에서 남는 23~25번 칸은 비어 있다
 const defaultPages = [
     "포탈", "KLMS", "메일", "도서관",
     "OTL", "나의 학과", "식단", "셔틀버스",
     "아라", "학사일정", "학사공지", "ERP",
-    "생활관", "클리닉", "체육시설", "Taxi"
+    "생활관", "클리닉", "체육시설", "Taxi",
+    "홈페이지", "캠퍼스맵", "대학원 총학", "상담센터", "채용정보", "VPN"
 ];
 
 // 내 링크에서 아이콘을 고르지 않았을 때 쓰는 Q 로고
@@ -40,8 +49,13 @@ function addMyLinks(pages, settings) {
 }
 
 // 해당 칸에 보여 줄 메뉴 이름을 찾는다
-// 저장한 메뉴가 없거나 더 이상 없는 메뉴라면 기본 메뉴를 사용한다
+// 저장한 메뉴가 없거나 더 이상 없는 메뉴라면 기본 메뉴를 사용한다. 기본 메뉴도 없는 빈 칸은 undefined다
 function getPageName(buttonIndex, pages, settings) {
     let savedPage = settings[`Page${buttonIndex}`];
     return pages[savedPage] ? savedPage : defaultPages[buttonIndex - 1];
+}
+
+// 지금 보이는 칸에 들어 있는 메뉴 이름을 순서대로 늘어놓는다
+function getShownPages(pages, settings) {
+    return Array.from({length: getGridSize(settings) ** 2}, (_, index) => getPageName(index + 1, pages, settings));
 }

@@ -25,14 +25,17 @@ body {
 .button-link {
 	margin: 5px;
 }
+.grid-size,
 .shortcut,
-.my-links {
+.my-links,
+#page-options {
 	grid-column: 1 / -1;
 	margin: 5px;
 }
-/* 16칸이 위의 항목들과 같은 4열 격자에 놓이게 한다 */
+/* 한 줄에 놓는 칸 수는 고른 배열에 맞춰 settings.js가 정한다 */
 #page-options {
-	display: contents;
+	display: grid;
+	margin: 0;
 }
 
 #shortcut-key {
@@ -97,6 +100,8 @@ button {
 button.page-button {
 	height: 50px;
 	line-height: 1.15;
+	/* 5x5에서는 칸이 좁아지므로 두 개씩 놓이는 폭으로 줄인다 */
+	max-width: calc(50% - 6px);
 	overflow-wrap: anywhere;
 	position: relative;
 	word-break: normal;

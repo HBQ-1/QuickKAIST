@@ -1,23 +1,86 @@
 window.addEventListener('DOMContentLoaded', async function() {
-    // 메뉴 주소, 학과 주소, 사용자가 저장한 설정을 한꺼번에 불러온다
-    const [menus, majors, settings] = await Promise.all([
+    // 메뉴 주소, 학과 주소, 화면 문구, 사용자가 저장한 설정을 한꺼번에 불러온다
+    const [menus, majors, languages, settings] = await Promise.all([
         fetch("../data/pages.json").then(response => response.json()),
         fetch("../data/major.json").then(response => response.json()),
+        fetch("../data/languages.json").then(response => response.json()),
         chrome.storage.sync.get(null)
     ]);
     const pages = addMyLinks(menus, settings);
+    const language = getLanguage(settings);
+    const gridSize = getGridSize(settings);
 
-    document.documentElement.lang = getLanguage(settings);
-    for (let i = 1; i <= defaultPages.length; i++) {
-        createPageButton(document.getElementById(`menu-button-${i}`), i, pages, majors, settings);
-    }
+    document.documentElement.lang = language;
+    const buttons = createButtons(gridSize);
+    getShownPages(pages, settings).forEach(function(pageName, index) {
+        if (pageName) {
+            createPageButton(buttons[index], pageName, pages, majors, settings);
+        } else {
+            // 빈 칸을 누르면 메뉴를 고를 수 있게 설정 화면을 연다
+            setPageButtonElement(buttons[index], languages[language].addPage, "./settings.html", "../images/menu/add.svg", settings.theme);
+        }
+    });
     if (settings.theme === 'Dark') {
         applyDarkTheme();
     }
+    enableSelection(buttons, gridSize);
 });
 
-function createPageButton(element, buttonIndex, pages, majors, settings) {
-    let pageName = getPageName(buttonIndex, pages, settings);
+// index.html에는 4x4만큼의 버튼이 미리 있어서, 4x4는 팝업이 열릴 때 크기가 바뀌지 않는다. 다른 배열은 버튼 수를 맞춘다
+function createButtons(gridSize) {
+    document.body.className = `grid-${gridSize}`;
+    const container = document.querySelector(".grid-container");
+    while (container.children.length > gridSize ** 2) {
+        container.lastElementChild.remove();
+    }
+    while (container.children.length < gridSize ** 2) {
+        let button = document.createElement("a");
+        button.className = "menu-button";
+        button.id = `menu-button-${container.children.length + 1}`;
+        button.target = "_blank";
+        container.appendChild(button);
+    }
+    return [...container.children];
+}
+
+// 버튼 하나를 골라 표시해 두고, 방향키나 마우스로 옮긴다
+// 버튼은 링크이므로 Enter를 누르면 따로 처리하지 않아도 그 사이트가 열린다
+function enableSelection(buttons, gridSize) {
+    // 가운데 버튼에서 시작한다. 한가운데가 없는 4x4는 왼쪽에서 두 번째, 위에서 두 번째 버튼이다
+    const center = Math.ceil(gridSize / 2) - 1;
+    const startButton = buttons[center * gridSize + center];
+    startButton.focus();
+
+    const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+    document.addEventListener("keydown", function(event) {
+        const direction = directions[event.key];
+        if (!direction || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) {
+            return;
+        }
+        event.preventDefault();
+        const index = buttons.indexOf(document.activeElement);
+        if (index < 0) {
+            startButton.focus();
+            return;
+        }
+        // 끝에 있는 버튼에서는 더 움직이지 않는다
+        const column = index % gridSize + direction[0];
+        const row = Math.floor(index / gridSize) + direction[1];
+        if (column >= 0 && column < gridSize && row >= 0 && row < gridSize) {
+            buttons[row * gridSize + column].focus();
+        }
+    });
+
+    // 팝업이 가만히 있는 마우스 밑에서 열리면 움직인 거리가 0이다. 이때는 표시를 옮기지 않는다
+    document.addEventListener("mousemove", function(event) {
+        const button = event.target.closest(".menu-button");
+        if (button && (event.movementX || event.movementY)) {
+            button.focus();
+        }
+    });
+}
+
+function createPageButton(element, pageName, pages, majors, settings) {
     let page = pages[pageName];
     let language = getLanguage(settings);
     let url = getUrl(page, language);
@@ -53,13 +116,6 @@ function applyDarkTheme() {
     for (let i = 0; i < buttons.length; i++) {
         buttons[i].style.borderColor = "#7f7f7f";
         buttons[i].style.boxShadow = "none";
-        // 마우스를 올리면 버튼 테두리를 밝게 바꾼다
-        buttons[i].onmouseover = function() {
-            buttons[i].style.borderColor = "#ffffff";
-        }
-        buttons[i].onmouseout = function() {
-            buttons[i].style.borderColor = "#7f7f7f";
-        }
     }
 
     let footer = document.getElementsByClassName("footer")[0];
