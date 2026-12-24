@@ -53,6 +53,16 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 
 ## 설치 방법
 
+### 크롬 웹 스토어에서 설치 (추천)
+
+[크롬 웹 스토어의 QuickKAIST](https://chromewebstore.google.com/detail/quickkaist/dhcpajpijebpapnkbpolccpjecmkklea)를 열고 **Chrome에 추가**를 누릅니다. 새 버전이 나오면 크롬이 자동으로 업데이트합니다.
+
+새 버전은 구글의 심사를 거친 뒤에 올라가므로, 아래의 Releases보다 늦을 수 있습니다.
+
+### 파일로 직접 설치
+
+최신 버전을 바로 쓰고 싶을 때 사용하는 방법입니다. 이 방법으로 설치하면 자동으로 업데이트되지 않습니다.
+
 1. [Releases](https://github.com/HBQ-1/QuickKAIST/releases)에서 `QuickKAIST-버전.zip`을 내려받아 압축을 풉니다.
 2. 크롬 주소창에 `chrome://extensions`를 입력합니다.
 3. 오른쪽 위의 **개발자 모드**를 켭니다.
