@@ -42,7 +42,7 @@ function createLinkRow(key, pages, settings, texts, language, onChange) {
     iconImage.className = "link-icon";
     iconImage.alt = "";
     let nameInput = createLinkInput("link-name", texts.linkName, name);
-    nameInput.maxLength = 12;
+    nameInput.maxLength = 16; // 한글은 12자쯤부터 팝업에서 줄임표(…)로 잘린다
     let urlInput = createLinkInput("link-url", texts.linkUrl, url);
 
     let picker = createIconPicker(pages, texts, language, function(newIcon, newImage) {

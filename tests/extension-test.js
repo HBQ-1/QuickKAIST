@@ -185,7 +185,9 @@ function startBrowser(profileFolder) {
             const { data } = await send("Page.captureScreenshot", { format: "png" }, sessionId);
             fs.writeFileSync(path.join(outputFolder, name), Buffer.from(data, "base64"));
         }
-        return { run, waitUntil, settle, moveMouse, pressKey, resize, screenshot };
+        // 다 쓴 탭을 닫아 메모리를 아낀다
+        const close = () => send("Target.closeTarget", { targetId });
+        return { run, waitUntil, settle, moveMouse, pressKey, resize, screenshot, close };
     }
 
     // 확장 프로그램을 설치하고 화면 주소의 앞부분을 돌려준다
@@ -295,6 +297,7 @@ async function testScreens(browser) {
             await popup.waitUntil(popupReady, slotCount);
             await popup.screenshot(`popup-${language}-${theme}.png`);
             const popupScreen = await popup.run(readPopup);
+            await popup.close();
             const name = `${language} ${theme} 팝업`;
             check(`${name}: 넘침 없음, 타이머 한 줄, 높이 ${popupScreen.height}px`,
                 !popupScreen.overflowing.length && popupScreen.timerOnOneLine && !/undefined|\{/.test(popupScreen.timer) &&
@@ -495,6 +498,7 @@ async function testMenuNames(browser) {
                 text.selectNodeContents(button.querySelector("p"));
                 return { name: button.innerText, width: text.getBoundingClientRect().width, lines: text.getClientRects().length, room: button.clientWidth };
             }));
+            await popup.close();
             // 마우스를 올리면 1.15배로 커진다
             const wrong = names.filter((item, i) => item.name !== pages[shown[i]].name[language] || item.lines !== 1 || item.width * 1.15 > item.room);
             check(`${language} 메뉴 이름 ${start + 1}번째부터: 커져도 버튼 안에 한 줄로 들어감`, !wrong.length, wrong);
@@ -616,12 +620,14 @@ async function testMyLinks(browser) {
         const result = await popup.run(slot => {
             const button = document.getElementById(`menu-button-${slot}`);
             const image = button.querySelector("img");
-            const text = document.createRange();
-            text.selectNodeContents(button.querySelector("p"));
-            const { width, height } = text.getBoundingClientRect();
+            // 두 줄이 넘는 글씨는 줄임표(…)로 잘리므로 글씨가 아니라 글씨 칸의 크기를 잰다
+            const text = button.querySelector("p");
+            const padding = parseFloat(getComputedStyle(text).paddingLeft) * 2;
+            const [width, height] = [text.clientWidth - padding, text.clientHeight];
             return { name: button.innerText, url: button.getAttribute("href"), image: image.getAttribute("src"), size: [image.naturalWidth, image.naturalHeight],
                 fits: width * 1.15 <= button.clientWidth && height <= 34, overflowing: button.scrollHeight > button.clientHeight || button.scrollWidth > button.clientWidth };
         }, slot);
+        await popup.close();
         // 뒤에 있는 탭은 타이머가 1초에 한 번만 움직이므로, 설정 화면을 다시 앞으로 가져온다
         await settings.settle();
         return result;
@@ -692,17 +698,17 @@ async function testMyLinks(browser) {
     check("내 링크: 아이콘을 바꾸면 쓰지 않는 이미지를 지움", !Object.keys(await readStorage()).some(key => key.startsWith("linkIcon-")));
 
     // 긴 이름과 화면
-    const longNames = ["가".repeat(12), "W".repeat(12)];
+    const longNames = ["가".repeat(16), "W".repeat(16), "Google Scholar"];
     for (const [i, name] of longNames.entries()) {
         await add();
         await save(i + 1, name, "example.com");
     }
     saved = await readStorage();
-    check("내 링크: 이름을 12자까지만 적을 수 있음", await settings.run(() => [...document.querySelectorAll(".link-name")].every(input => input.maxLength === 12)));
+    check("내 링크: 이름을 16자까지만 적을 수 있음", await settings.run(() => [...document.querySelectorAll(".link-name")].every(input => input.maxLength === 16)));
     for (const [i, name] of longNames.entries()) {
         await choose(i + 4, linkKeys(saved)[i + 1]);
         slot = await readPopupSlot(i + 4);
-        check(`내 링크: 긴 이름도 팝업 버튼 안에 들어감 (${name})`, slot.name.replace(/\s/g, "") === name && slot.fits && !slot.overflowing, slot);
+        check(`내 링크: 긴 이름도 팝업 버튼 안에 들어감 (${name})`, slot.name.replace(/\s/g, "") === name.replace(/\s/g, "") && slot.fits && !slot.overflowing, slot);
     }
     await settings.run(() => document.querySelector(".link-row .change-icon").click());
     let screen = await settings.run(readSettingsPage);

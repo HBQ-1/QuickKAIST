@@ -96,6 +96,7 @@ button {
 
 button.page-button {
 	height: 50px;
+	line-height: 1.15;
 	overflow-wrap: anywhere;
 	position: relative;
 	word-break: normal;
