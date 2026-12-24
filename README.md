@@ -20,11 +20,11 @@ KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 크롬 확장 
 - **라이트·다크 테마**
 - **한국어·English·中文**: 설정에서 언어를 고르면 화면 글자가 바뀌고, 영문 페이지가 확인된 사이트는 영문 페이지로 열립니다. 중국어를 골라도 사이트는 영문 페이지로 열리며, 학과 이름은 영어로 표시됩니다.
 
-## 메뉴 설명 · Menus · 菜单说明
+## 메뉴 설명 · Menus · 网站介绍
 
 | 메뉴 | 설명 | English | 中文 |
 |---|---|---|---|
-| 포탈 | 학내 공지를 확인하고 각종 학교 시스템으로 이동하는 포털 | **Portal**: Campus notices and access to KAIST's online systems | **门户**：查看校内通知，进入各类校内系统 |
+| 포탈 | 학내 공지를 확인하고 각종 학교 시스템으로 이동하는 포털 | **Portal**: Campus notices and access to KAIST's online systems | **校园门户**：查看校内通知，进入各类校内系统 |
 | KLMS | 강의 자료와 과제를 확인하는 온라인 학습 시스템 | **KLMS**: Online learning system for course materials and assignments | **KLMS**：在线学习系统，可查看课程资料和作业 |
 | 메일 | KAIST 이메일 | **Mail**: KAIST email | **邮箱**：KAIST 电子邮箱 |
 | 도서관 | 자료 검색, 대출 연장, 협업공간 예약 | **Library**: Search the collection, renew loans, and book group study rooms | **图书馆**：检索馆藏、续借图书、预约研讨空间 |
