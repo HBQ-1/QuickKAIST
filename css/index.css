@@ -92,6 +92,15 @@ body {
 .menu-button > p {
 	margin: 6px 0;
 }
+/* 마우스를 올리면 이미지와 글씨만 커진다. 칸의 크기는 그대로라서 옆 버튼이 밀리지 않는다 */
+.menu-button > img,
+.menu-button > p {
+	transition: transform 0.15s ease-out;
+}
+.menu-button:hover > img,
+.menu-button:hover > p {
+	transform: scale(1.15);
+}
 .menu-button > a > p {
 	font-family: 'Nanum Gothic', serif;
 	font-size: 12px;

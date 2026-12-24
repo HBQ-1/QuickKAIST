@@ -39,6 +39,27 @@ button {
 
 button.page-button {
 	height: 50px;
+	position: relative;
+}
+
+/* 다른 칸에서 쓰는 메뉴의 칸 번호. 많으면 줄임표(…)로 줄인다 */
+.used-slots {
+	font-size: 10px;
+	line-height: 12px;
+	max-width: 90px;
+	overflow: hidden;
+	position: absolute;
+	right: 4px;
+	text-overflow: ellipsis;
+	top: 2px;
+	white-space: nowrap;
+}
+
+/* 제목 옆의 겹침 안내 */
+.overlap-note {
+	color: #c2410c;
+	font-size: 12px;
+	margin-left: 8px;
 }
 
 button:hover {
@@ -116,8 +137,23 @@ body.dark select {
 	color: white;
 }
 
+body.dark .overlap-note {
+	color: #ffb074;
+}
+
+/* 다른 칸에서 이미 고른 메뉴 */
+button.used {
+	background-color: #dcebfa;
+	border-color: #4a90d9;
+}
+body.dark button.used {
+	background-color: #24384d;
+	border-color: #6fa8dc;
+}
+
 /* 지금 고른 버튼과 마우스를 올린 버튼 */
 button.selected,
+button:hover,
 body.dark button.selected,
 body.dark button:hover {
 	background-color: #0e4a84;

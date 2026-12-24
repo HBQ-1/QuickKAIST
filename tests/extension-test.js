@@ -150,14 +150,37 @@ function startBrowser(profileFolder) {
             }
             throw new Error(`기다리던 화면이 나오지 않음: ${pageFunction}`);
         }
+        // 뒤에 있는 탭에서는 색이나 크기가 바뀌는 효과가 멈추므로, 앞으로 가져와 효과가 끝나기를 기다린다
+        async function settle() {
+            await send("Page.bringToFront", {}, sessionId);
+            await run(async () => {
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                await Promise.allSettled(document.getAnimations().map(animation => animation.finished));
+            });
+        }
+        async function moveMouse(x, y) {
+            await send("Page.bringToFront", {}, sessionId);
+            await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, sessionId);
+            await settle();
+        }
+        async function resize(width, height) {
+            await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
+        }
         async function screenshot(name) {
+            await settle();
             const { data } = await send("Page.captureScreenshot", { format: "png" }, sessionId);
             fs.writeFileSync(path.join(outputFolder, name), Buffer.from(data, "base64"));
         }
-        return { run, waitUntil, screenshot };
+        return { run, waitUntil, settle, moveMouse, resize, screenshot };
     }
 
-    return { process: browser, send, openPage, pageErrors };
+    // 확장 프로그램을 설치하고 화면 주소의 앞부분을 돌려준다
+    async function installExtension() {
+        const { id } = await send("Extensions.loadUnpacked", { path: extensionFolder });
+        return `chrome-extension://${id}/html/`;
+    }
+
+    return { process: browser, installExtension, openPage, send, pageErrors };
 }
 
 const settingsReady = (language, pageCount) =>
@@ -210,8 +233,7 @@ async function testScreens(browser) {
     const majors = readJson("data/major.json");
     const texts = readJson("data/languages.json");
     const pageCount = Object.keys(pages).length;
-    const { id } = await browser.send("Extensions.loadUnpacked", { path: extensionFolder });
-    const baseUrl = `chrome-extension://${id}/html/`;
+    const baseUrl = await browser.installExtension();
 
     const settings = await browser.openPage(baseUrl + "settings.html");
     await settings.waitUntil(settingsReady, "ko", pageCount);
@@ -246,7 +268,7 @@ async function testScreens(browser) {
         });
         for (const theme of ["Dark", "Light"]) {
             await settings.run(key => document.querySelector(`#theme-color-button [data-key="${key}"]`).click(), theme);
-            await sleep(700); // 버튼 색이 바뀌는 효과가 끝날 때까지 기다린다
+            await settings.waitUntil(dark => document.body.classList.contains("dark") === dark, theme === "Dark");
             await settings.screenshot(`settings-${language}-${theme}.png`);
 
             const popup = await browser.openPage(baseUrl + "index.html");
@@ -283,20 +305,165 @@ async function testScreens(browser) {
     check("학과 저장 알림", alerts === expectedAlerts, alerts);
     const savedMajor = await settings.run(() => chrome.storage.sync.get("major").then(saved => saved.major));
     check("학과는 언어와 상관없이 한국어 이름으로 저장", savedMajor === newMajor, savedMajor);
-    check("페이지 오류 없음", !browser.pageErrors.length, browser.pageErrors);
 }
 
-async function main() {
-    console.log("시험할 폴더:", extensionFolder);
-    testFiles();
+// 3. 여러 칸에 같은 메뉴를 넣었을 때 설정 화면의 표시를 확인한다
+function readSlots() {
+    return [...document.querySelectorAll("[id^=button-link-]")].map(slot => ({
+        note: document.querySelector(`#overlap-note-${slot.id.split("-").pop()}`)?.textContent,
+        titleHeight: slot.parentNode.querySelector("h3").getBoundingClientRect().height,
+        used: Object.fromEntries([...slot.querySelectorAll(".used")].map(button =>
+            [button.dataset.key, button.querySelector(".used-slots")?.textContent]))
+    }));
+}
 
-    fs.mkdirSync(outputFolder, { recursive: true });
+async function testOverlaps(browser) {
+    const pageCount = Object.keys(readJson("data/pages.json")).length;
+    const settings = await browser.openPage(await browser.installExtension() + "settings.html");
+    await settings.waitUntil(settingsReady, "ko", pageCount);
+    // 이전 저장값을 지우고, 주어진 값만 저장한 상태로 설정 화면을 다시 연다
+    async function reopen(values) {
+        await settings.run(async values => {
+            await chrome.storage.sync.clear();
+            await chrome.storage.sync.set(values);
+            document.title = "";
+            location.reload();
+        }, values);
+        await settings.waitUntil(settingsReady, values.language || "ko", pageCount);
+    }
+    const readNotes = slots => Object.fromEntries(slots.map((slot, i) => [i + 1, slot.note]).filter(([, note]) => note !== ""));
+    const same = (actual, expected) => JSON.stringify(actual) === JSON.stringify(expected);
+
+    let slots = await settings.run(readSlots);
+    check("겹침: 기본 화면에는 안내 문구가 없음", same(readNotes(slots), {}), readNotes(slots));
+
+    // KLMS는 2·11번, 생활관은 3·16번, 도서관은 4·10·15번에 있다. 2번과 4번은 저장하지 않은 기본값이다
+    const saved = {
+        Page1: "홈페이지", Page3: "생활관", Page5: "포탈", Page6: "학사일정", Page7: "학사공지", Page8: "식단", Page9: "메일",
+        Page10: "도서관", Page11: "KLMS", Page12: "체육시설", Page13: "ERP", Page14: "OTL", Page15: "도서관", Page16: "생활관"
+    };
+    const expected = {
+        ko: { note: numbers => `${numbers.map(number => number + "번").join(", ")}이랑 겹칩니다`, badge: "4번, 10번, 15번" },
+        en: { note: numbers => `Also in ${numbers.map(number => "#" + number).join(", ")}`, badge: "#4, #10, #15" },
+        zh: { note: numbers => `与 ${numbers.map(number => "#" + number).join(", ")} 重复`, badge: "#4, #10, #15" }
+    };
+    for (const language of languages) {
+        await reopen({ ...saved, language });
+        slots = await settings.run(readSlots);
+        const { note, badge } = expected[language];
+        check(`${language} 겹침: 겹치는 칸마다 상대 칸 번호를 알려 줌`, same(readNotes(slots), {
+            2: note([11]), 3: note([16]), 4: note([10, 15]), 10: note([4, 15]), 11: note([2]), 15: note([4, 10]), 16: note([3])
+        }), readNotes(slots));
+        check(`${language} 겹침: 안내 문구가 있어도 제목이 한 줄임`,
+            new Set(slots.map(slot => slot.titleHeight)).size === 1, slots.map(slot => slot.titleHeight));
+        check(`${language} 겹침: 다른 칸에서 쓰는 메뉴에 칸 번호가 있음`,
+            slots[0].used["도서관"] === badge && !("나의 학과" in slots[0].used), slots[0].used);
+        check(`${language} 겹침: 이 칸에서 고른 메뉴에는 칸 번호가 없음`,
+            !("홈페이지" in slots[0].used) && !("KLMS" in slots[1].used), [slots[0].used, slots[1].used]);
+
+        // 15칸이 같은 메뉴여도 글자가 버튼 밖으로 나가면 안 된다
+        const sameMenu = Object.fromEntries(Array.from({ length: slotCount - 1 }, (_, i) => [`Page${i + 2}`, "KLMS"]));
+        await reopen({ ...sameMenu, language });
+        const screen = await settings.run(readSettingsPage);
+        check(`${language} 겹침: 15칸이 같아도 넘침 없음`, !screen.overflowing.length && !screen.tooWide, screen.overflowing);
+        await settings.screenshot(`overlap-most-${language}.png`);
+    }
+
+    await reopen(saved);
+    const choose = async (slot, key) => {
+        await settings.run((slot, key) => document.querySelector(`#button-link-${slot} [data-key="${key}"]`).click(), slot, key);
+        await settings.waitUntil((slot, key) => document.querySelector(`#button-link-${slot} .selected`).dataset.key === key, slot, key);
+        return settings.run(readSlots);
+    };
+    await settings.run(() => { window.notReloaded = true; });
+    slots = await choose(11, "셔틀버스");
+    check("겹침: 메뉴를 바꾸면 다른 칸의 표시도 바로 바뀜",
+        slots[1].note === "" && slots[10].note === "" && slots[0].used["KLMS"] === "2번" && slots[0].used["셔틀버스"] === "11번",
+        [slots[1].note, slots[10].note, slots[0].used]);
+    slots = await choose(11, "KLMS");
+    check("겹침: 겹치는 메뉴도 고를 수 있고 안내가 다시 나옴",
+        slots[1].note === "11번이랑 겹칩니다" && slots[10].note === "2번이랑 겹칩니다" && !("셔틀버스" in slots[0].used),
+        [slots[1].note, slots[10].note, slots[0].used]);
+    check("겹침: 새로고침 없이 바뀜", await settings.run(() => window.notReloaded === true));
+
+    // 1번 칸에서 홈페이지는 고른 메뉴, KLMS는 다른 칸에서 쓰는 메뉴, 나의 학과는 아무 데서도 쓰지 않는 메뉴다
+    const readColors = () => ["홈페이지", "KLMS", "나의 학과"].map(key =>
+        getComputedStyle(document.querySelector(`#button-link-1 [data-key="${key}"]`)).backgroundColor);
+    for (const theme of ["Light", "Dark"]) {
+        await reopen({ ...saved, theme });
+        await settings.moveMouse(0, 0);
+        const colors = await settings.run(readColors);
+        check(`${theme} 겹침: 고른 메뉴, 다른 칸의 메뉴, 안 쓰는 메뉴의 색이 다름`, new Set(colors).size === 3, colors);
+        await settings.screenshot(`overlap-${theme}.png`);
+
+        const [x, y] = await settings.run(() => {
+            const { x, y, width, height } = document.querySelector('#button-link-1 [data-key="KLMS"]').getBoundingClientRect();
+            return [x + width / 2, y + height / 2];
+        });
+        await settings.moveMouse(x, y);
+        const [selected, hovered] = await settings.run(readColors);
+        check(`${theme} 겹침: 마우스를 올리면 다른 버튼처럼 진한 색이 됨`, hovered === selected, [hovered, selected]);
+    }
+}
+
+// 4. 팝업 버튼에 마우스를 올리면 이미지와 글씨가 커지는지 확인한다
+async function testPopupHover(browser) {
+    const baseUrl = await browser.installExtension();
+    const settings = await browser.openPage(baseUrl + "settings.html");
+    // 영어의 "KAIST Home"이 가장 긴 이름이므로 오른쪽 끝 칸에 넣는다
+    await settings.waitUntil(() => document.title !== "");
+    await settings.run(() => chrome.storage.sync.set({ language: "en", Page4: "홈페이지" }));
+
+    const popup = await browser.openPage(baseUrl + "index.html");
+    await popup.waitUntil(popupReady, slotCount);
+    // 실제 팝업처럼 내용에 꼭 맞는 크기로 줄여야 스크롤 막대가 생기는지 알 수 있다
+    await popup.resize(...await popup.run(() => [416, Math.ceil(document.documentElement.getBoundingClientRect().height + 16)]));
+
+    const measure = slot => {
+        const box = element => {
+            const { left, top, right, bottom, width, height } = element.getBoundingClientRect();
+            return { left, top, right, bottom, width, height };
+        };
+        const button = document.getElementById(`menu-button-${slot}`);
+        const text = document.createRange();
+        text.selectNodeContents(button.querySelector("p"));
+        const page = document.documentElement;
+        return {
+            button: box(button), image: box(button.querySelector("img")), text: box(text),
+            page: [page.scrollWidth, page.scrollHeight, page.clientWidth, page.clientHeight]
+        };
+    };
+    const inside = (inner, outer) =>
+        inner.left >= outer.left && inner.right <= outer.right && inner.top >= outer.top && inner.bottom <= outer.bottom;
+    for (const slot of [1, 4, 13, 16]) {
+        await popup.moveMouse(0, 0);
+        const before = await popup.run(measure, slot);
+        await popup.moveMouse(before.button.left + before.button.width / 2, before.button.top + before.button.height / 2);
+        const after = await popup.run(measure, slot);
+        check(`확대: ${slot}번 버튼의 이미지와 글씨가 커짐`,
+            after.image.width > before.image.width * 1.05 && after.text.width > before.text.width * 1.05, { before, after });
+        check(`확대: ${slot}번 버튼과 팝업의 크기는 그대로임`,
+            JSON.stringify([before.button, before.page]) === JSON.stringify([after.button, after.page]), { before, after });
+        check(`확대: ${slot}번 이미지와 글씨가 버튼 안에 있고 겹치지 않음`,
+            inside(after.image, after.button) && inside(after.text, after.button) && after.image.bottom <= after.text.top, after);
+        if (slot === 4) {
+            await popup.screenshot("popup-hover.png");
+        }
+        await popup.moveMouse(0, 0);
+        const restored = await popup.run(measure, slot);
+        check(`확대: ${slot}번에서 마우스를 치우면 원래 크기로 돌아옴`, JSON.stringify(restored) === JSON.stringify(before), { before, restored });
+    }
+}
+
+// 시험마다 임시 프로필과 크롬을 따로 쓰므로 동시에 실행해도 서로 영향을 주지 않는다
+async function runInBrowser(test) {
     const profileFolder = fs.mkdtempSync(path.join(os.tmpdir(), "quickkaist-test-"));
     const browser = startBrowser(profileFolder);
     const closed = new Promise(resolve => browser.process.once("exit", resolve));
     const timeout = sleep(90000).then(() => { throw new Error("90초 안에 끝나지 않음"); });
     try {
-        await Promise.race([testScreens(browser), timeout]);
+        await Promise.race([test(browser), timeout]);
+        check(`${test.name}: 페이지 오류 없음`, !browser.pageErrors.length, browser.pageErrors);
     } finally {
         browser.send("Browser.close").catch(() => {});
         await Promise.race([closed, sleep(3000)]);
@@ -306,6 +473,18 @@ async function main() {
         } catch {
             console.log("임시 프로필을 지우지 못했습니다:", profileFolder);
         }
+    }
+}
+
+async function main() {
+    console.log("시험할 폴더:", extensionFolder);
+    testFiles();
+    fs.mkdirSync(outputFolder, { recursive: true });
+
+    const results = await Promise.allSettled([testScreens, testOverlaps, testPopupHover].map(runInBrowser));
+    const errors = results.filter(result => result.status === "rejected").map(result => result.reason.message);
+    if (errors.length) {
+        throw new Error(errors.join("\n     "));
     }
 }
 

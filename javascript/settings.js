@@ -14,9 +14,12 @@ window.addEventListener('DOMContentLoaded', async function() {
     createThemeButtons(texts);
     applyTheme(settings.theme);
     createMajorOptions(majors, settings.major, texts, language);
-    for (let i = 1; i <= defaultPages.length; i++) {
-        createPageOptions(i, pages, getPageName(i, pages, settings), texts, language);
+    // 16칸에 지금 들어 있는 메뉴. 칸끼리 겹치는 메뉴를 찾을 때 사용한다
+    const selectedPages = defaultPages.map((_, index) => getPageName(index + 1, pages, settings));
+    for (let i = 1; i <= selectedPages.length; i++) {
+        createPageOptions(i, pages, selectedPages, texts, language);
     }
+    showSelectedPages(selectedPages, texts);
     createDescriptions(pages, language);
 });
 
@@ -98,27 +101,62 @@ function createMajorOptions(majors, savedMajor, texts, language) {
     selectMajorElement.parentNode.appendChild(button);
 }
 
-function createPageOptions(itemPosition, pages, selectedPage, texts, language) {
+function createPageOptions(itemPosition, pages, selectedPages, texts, language) {
     let title = document.createElement('h3');
     title.textContent = fillText(texts.changeButton, {number: itemPosition});
+    let overlapNote = document.createElement('span');
+    overlapNote.id = `overlap-note-${itemPosition}`;
+    overlapNote.className = "overlap-note";
+    title.appendChild(overlapNote);
 
     let buttons = document.createElement('div');
     buttons.id = `button-link-${itemPosition}`;
     Object.entries(pages).forEach(function([key, page]) {
         let pageButton = createButton(key, getName(page, language), function() {
             chrome.storage.sync.set({[`Page${itemPosition}`]: key}, function() {
-                markSelected(buttons, key);
+                selectedPages[itemPosition - 1] = key;
+                showSelectedPages(selectedPages, texts);
             });
         });
         pageButton.className = "page-button";
+        let usedSlots = document.createElement('span');
+        usedSlots.className = "used-slots";
+        pageButton.appendChild(usedSlots);
         buttons.appendChild(pageButton);
     });
-    markSelected(buttons, selectedPage);
 
     let element = document.createElement('div');
     element.className = "button-link";
     element.append(title, buttons);
     document.getElementById('container').appendChild(element);
+}
+
+// 한 칸을 바꾸면 다른 칸의 표시도 달라지므로 16칸을 모두 다시 표시한다
+function showSelectedPages(selectedPages, texts) {
+    selectedPages.forEach(function(selectedPage, index) {
+        let buttons = document.getElementById(`button-link-${index + 1}`);
+        markSelected(buttons, selectedPage);
+
+        // 다른 칸에서 쓰는 메뉴는 연하게 칠하고 칸 번호를 적는다. 이 칸에서 고른 메뉴는 제목 옆에 따로 알려 준다
+        buttons.querySelectorAll('button').forEach(function(button) {
+            let key = button.dataset.key;
+            let usedSlots = key === selectedPage ? "" : getOtherSlots(selectedPages, key, index, texts);
+            button.classList.toggle('used', usedSlots !== "");
+            button.querySelector('.used-slots').textContent = usedSlots;
+        });
+
+        let overlappingSlots = getOtherSlots(selectedPages, selectedPage, index, texts);
+        document.getElementById(`overlap-note-${index + 1}`).textContent =
+            overlappingSlots && fillText(texts.overlaps, {slots: overlappingSlots});
+    });
+}
+
+// 해당 메뉴가 들어 있는 다른 칸의 번호를 "4번, 10번"처럼 이어 적는다. 없으면 빈 문자열이다
+function getOtherSlots(selectedPages, key, currentIndex, texts) {
+    return selectedPages
+        .map((page, index) => page === key && index !== currentIndex ? fillText(texts.slotNumber, {number: index + 1}) : "")
+        .filter(slot => slot !== "")
+        .join(", ");
 }
 
 function createDescriptions(pages, language) {
