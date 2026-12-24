@@ -182,14 +182,16 @@ function startBrowser(profileFolder) {
         async function resize(width, height) {
             await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
         }
-        async function screenshot(name) {
+        async function capture() {
             await settle();
-            const { data } = await send("Page.captureScreenshot", { format: "png" }, sessionId);
-            fs.writeFileSync(path.join(outputFolder, name), Buffer.from(data, "base64"));
+            return (await send("Page.captureScreenshot", { format: "png" }, sessionId)).data;
+        }
+        async function screenshot(name) {
+            fs.writeFileSync(path.join(outputFolder, name), Buffer.from(await capture(), "base64"));
         }
         // 다 쓴 탭을 닫아 메모리를 아낀다
         const close = () => send("Target.closeTarget", { targetId });
-        return { run, waitUntil, settle, moveMouse, pressKey, resize, screenshot, close };
+        return { run, waitUntil, settle, moveMouse, pressKey, resize, capture, screenshot, close };
     }
 
     // 확장 프로그램을 설치하고 화면 주소의 앞부분을 돌려준다
@@ -963,6 +965,234 @@ async function testGridSizes(browser) {
     }
 }
 
+// 글씨와 그림을 숨기고 찍은 화면에서, 글씨가 놓이는 자리의 배경색을 재어 명암비를 구한다
+// 사진이 복잡하면 자리마다 색이 다르므로 가장 읽기 어려운 점의 값을 돌려준다
+async function measureContrast(popup) {
+    await popup.run(() => {
+        const style = document.createElement("style");
+        style.id = "hide-text";
+        style.textContent = "* { color: transparent !important; } img { visibility: hidden; }";
+        document.head.appendChild(style);
+    });
+    const screen = await popup.capture();
+    return popup.run(async screen => {
+        document.getElementById("hide-text").remove();
+        const image = new Image();
+        image.src = "data:image/png;base64," + screen;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(image, 0, 0);
+
+        const brightness = ([red, green, blue]) => [red, green, blue].map(value => value / 255)
+            .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+            .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+        const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        // 테두리와 여백을 빼고 글씨나 그림이 실제로 놓이는 자리만 잰다
+        const getContentBox = element => {
+            const content = document.createRange();
+            content.selectNodeContents(element);
+            const { left, top, right, bottom } = (element.tagName === "IMG" ? element : content).getBoundingClientRect();
+            const style = element.tagName === "IMG" && getComputedStyle(element);
+            const padding = side => style ? parseFloat(style["padding" + side]) : 0;
+            return [left + padding("Left"), top + padding("Top"), right - padding("Right"), bottom - padding("Bottom")].map(Math.round);
+        };
+        const worst = (element, color) => {
+            const [left, top, right, bottom] = getContentBox(element);
+            const { data } = context.getImageData(left, top, right - left, bottom - top);
+            let result = 21;
+            for (let i = 0; i < data.length; i += 4) {
+                result = Math.min(result, contrast(brightness(data.subarray(i, i + 3)), brightness(color)));
+            }
+            return Math.round(result * 10) / 10;
+        };
+        // 가장 밝은 점과 가장 어두운 점의 차이. 작을수록 사진의 무늬가 글씨를 방해하지 않는다
+        const pattern = element => {
+            const [left, top, right, bottom] = getContentBox(element);
+            const { data } = context.getImageData(left, top, right - left, bottom - top);
+            const values = data.filter((_, i) => i % 4 === 1);
+            return Math.max(...values) - Math.min(...values);
+        };
+        const all = selector => [...document.querySelectorAll(selector)];
+        const dark = getComputedStyle(document.body).backgroundColor === "rgb(30, 30, 30)";
+        const textColor = dark ? [255, 255, 255] : [0, 0, 0];
+        // 아이콘은 진한 파란 선과 연한 파란 면으로 되어 있어, 밝은 배경에서는 선이, 어두운 배경에서는 면이 보인다
+        const iconColor = dark ? [220, 236, 249] : [31, 111, 178];
+        const pixel = (x, y) => [...context.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
+        const buttons = all(".menu-button").map(button => button.getBoundingClientRect());
+        const selected = document.activeElement.getBoundingClientRect();
+        return {
+            text: Math.min(...all(".menu-button p, .semester-timer, .footer > div, #settingsButtonImage, #repositoryButtonImage").map(element => worst(element, textColor))),
+            icon: Math.min(...all(".menu-button img, .wordmark").map(element => worst(element, iconColor))),
+            pattern: Math.max(...all(".menu-button:not(:focus) p, .semester-timer, .footer > div").map(pattern)),
+            footerColors: all(".footer > div, .footer a").map(element => getComputedStyle(element).color),
+            gap: pixel((buttons[0].right + buttons[1].left) / 2, buttons[0].top + 40),
+            selected: pixel(selected.left + 6, selected.top + selected.height / 2)
+        };
+    }, screen);
+}
+
+async function testBackground(browser) {
+    const texts = readJson("data/languages.json");
+    const pageCount = Object.keys(readJson("data/pages.json")).length;
+    const baseUrl = await browser.installExtension();
+    const settings = await browser.openPage(baseUrl + "settings.html");
+    await settings.waitUntil(settingsReady, "ko", pageCount);
+
+    // 그림 파일을 만들어 고르고, 안내 문구가 나오면 그 문구를 돌려준다
+    const choose = (kind, width = 800, height = 600) => settings.run(async (kind, width, height) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (kind === "noise") {
+            const noise = context.createImageData(width, height);
+            for (let i = 0; i < noise.data.length; i++) noise.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
+            context.putImageData(noise, 0, 0);
+        } else if (kind === "busy") {
+            for (let x = 0; x < width; x += 12) {
+                for (let y = 0; y < height; y += 12) {
+                    context.fillStyle = ["black", "white", "red", "blue"][(x + y * 3) / 12 % 4];
+                    context.fillRect(x, y, 12, 12);
+                }
+            }
+        } else {
+            context.fillStyle = kind === "rotated" ? "blue" : kind;
+            context.fillRect(0, 0, width, height);
+            if (kind === "rotated") {
+                context.fillStyle = "red";
+                context.fillRect(0, 0, width / 2, height);
+            }
+        }
+        const type = kind === "text" ? "text/plain" : kind === "rotated" ? "image/jpeg" : "image/png";
+        let blob = kind === "text" ? new Blob(["그림이 아님"], { type }) : await new Promise(resolve => canvas.toBlob(resolve, type));
+        if (kind === "rotated") {
+            // 휴대전화 사진처럼 "오른쪽으로 90도 돌려서 보여 주기"를 적어 넣는다 (EXIF Orientation 6)
+            const direction = [0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0];
+            blob = new Blob([blob.slice(0, 2), new Uint8Array(direction), blob.slice(2)], { type });
+        }
+        const files = new DataTransfer();
+        files.items.add(new File([blob], "test", { type }));
+        const message = document.getElementById("background-message");
+        message.textContent = "";
+        const input = document.getElementById("background-file");
+        input.files = files.files;
+        input.dispatchEvent(new Event("change"));
+        for (let i = 0; i < 400 && !message.textContent; i++) await new Promise(resolve => setTimeout(resolve, 20));
+        return message.textContent;
+    }, kind, width, height);
+    const readSaved = () => settings.run(async () => {
+        const { background } = await chrome.storage.local.get("background");
+        const synced = Object.keys(await chrome.storage.sync.get(null));
+        const canReset = !document.getElementById("reset-background-button").disabled;
+        if (!background) {
+            return { synced, canReset };
+        }
+        const image = new Image();
+        image.src = background;
+        await image.decode();
+        const { naturalWidth: width, naturalHeight: height } = image;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+        const [top, bottom] = [2, height - 3].map(y => [...context.getImageData(width / 2, y, 1, 1).data].slice(0, 3));
+        return { synced, canReset, type: background.slice(0, 15), length: background.length, size: [width, height].join(), top, bottom };
+    });
+    // 실제 팝업과 같은 크기로 줄여야 사진이 잘리는 모습도 실제와 같다
+    const openPopup = async (theme, gridSize) => {
+        await settings.run(values => chrome.storage.sync.set(values), { theme, gridSize });
+        const popup = await browser.openPage(baseUrl + "index.html");
+        await popup.waitUntil(popupReady, gridSize ** 2);
+        await popup.settle();
+        const { height, overflowing } = await popup.run(readPopup);
+        await popup.resize(gridSize * 100 + 16, height);
+        const image = await popup.run(async () => {
+            const { backgroundImage } = getComputedStyle(document.body);
+            const [, url] = backgroundImage.match(/url\("(.+)"\)/) || [];
+            if (url) {
+                const image = new Image();
+                image.src = url;
+                await image.decode();
+            }
+            return url || backgroundImage;
+        });
+        return { popup, height, overflowing, image };
+    };
+
+    let saved = await readSaved();
+    check("배경: 처음에는 사진이 없고 되돌리기를 누를 수 없음", !saved.type && !saved.canReset, saved);
+    const heights = {};
+    for (const [theme, size] of [["Light", 3], ["Light", 4], ["Dark", 5]]) {
+        const { popup, height, image } = await openPopup(theme, size);
+        heights[size] = height;
+        const { gap } = await measureContrast(popup);
+        // 라이트 모드의 버튼 사이에는 옅은 그림자가 조금 걸친다
+        check(`배경: 사진이 없으면 ${theme} 배경은 지금 그대로임`, image === "none" && (theme === "Dark" ? gap.join() === "30,30,30" : Math.min(...gap) >= 250), [image, gap]);
+        await popup.close();
+    }
+
+    // 사진 고르기
+    let message = await choose("text");
+    saved = await readSaved();
+    check("배경: 그림이 아닌 파일은 거절함", message === texts.ko.imageInvalid && !saved.type && !saved.canReset, [message, saved]);
+    message = await choose("noise", 2400, 1200);
+    saved = await readSaved();
+    check("배경: 큰 사진은 비율을 지키며 줄여서 저장함",
+        message === texts.ko.backgroundSaved && saved.type === "data:image/webp" && saved.size === "1600,800" && saved.length <= 1000000 && saved.canReset, [message, saved]);
+    check("배경: 사진은 동기화 저장소에 넣지 않음", !saved.synced.some(key => !["theme", "gridSize"].includes(key)), saved.synced);
+    await choose("rotated", 400, 200);
+    saved = await readSaved();
+    check("배경: 휴대전화 사진의 방향을 지키고, 작은 사진은 늘리지 않음",
+        saved.size === "200,400" && saved.top[0] > 200 && saved.top[2] < 60 && saved.bottom[2] > 200 && saved.bottom[0] < 60, saved);
+    message = await choose("text");
+    check("배경: 잘못된 파일을 골라도 전에 고른 사진은 남음", message === texts.ko.imageInvalid && (await readSaved()).size === "200,400", message);
+    await settings.run(() => {
+        window.realSet = chrome.storage.local.set;
+        chrome.storage.local.set = () => Promise.reject(new Error("저장 공간이 없음"));
+    });
+    message = await choose("black");
+    await settings.run(() => { chrome.storage.local.set = window.realSet; });
+    check("배경: 저장하지 못하면 알려 주고 전의 사진은 남음", message === texts.ko.backgroundFailed && (await readSaved()).size === "200,400", message);
+    await settings.run(() => { document.title = ""; location.reload(); });
+    await settings.waitUntil(settingsReady, "ko", pageCount);
+    await settings.waitUntil(() => !document.getElementById("reset-background-button").disabled);
+    check("배경: 설정 화면을 다시 열어도 사진이 남아 있음", (await readSaved()).canReset);
+
+    // 메뉴를 보기 가장 어려운 사진들. 글씨는 4.5, 아이콘은 3이 웹 접근성 지침(WCAG)의 최소 명암비다
+    for (const [theme, photo, size] of [["Light", "black", 4], ["Light", "busy", 3], ["Light", "blue", 5], ["Dark", "white", 4], ["Dark", "busy", 5], ["Dark", "#4a90d9", 3]]) {
+        await choose(photo);
+        const { popup, height, overflowing, image } = await openPopup(theme, size);
+        const name = `배경 ${theme} ${photo} ${size}x${size}`;
+        await popup.screenshot(`background-${theme}-${photo.replace("#", "")}-${size}.png`);
+        const result = await measureContrast(popup);
+        const plain = theme === "Dark" ? 30 : 255;
+        check(`${name}: 팝업에 사진이 보임`, image.startsWith("data:image/webp") && result.gap.some(value => Math.abs(value - plain) > 50), result);
+        check(`${name}: 글씨 명암비 ${result.text}, 아이콘 ${result.icon}`, result.text >= 4.5 && result.icon >= 3, result);
+        check(`${name}: 글씨 뒤에 사진의 무늬가 비치지 않음 (차이 ${result.pattern})`, result.pattern <= 16, result);
+        check(`${name}: 아래쪽 글씨도 진한 색임`,
+            result.footerColors.every(color => color === (theme === "Dark" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)")), result.footerColors);
+        check(`${name}: 고른 버튼은 사진이 비치지 않아 눈에 띔`, result.selected.every(value => Math.abs(value - plain) <= 12), result.selected);
+        check(`${name}: 팝업의 크기는 그대로이고 넘침 없음`, height === heights[size] && !overflowing.length, [height, heights, overflowing]);
+        await popup.close();
+    }
+
+    // 되돌리기
+    await settings.settle();
+    await settings.run(async () => {
+        document.getElementById("reset-background-button").click();
+        await new Promise(resolve => setTimeout(resolve, 300));
+    });
+    saved = await readSaved();
+    check("배경: 되돌리면 저장한 사진을 지움", !saved.type && !saved.canReset, saved);
+    const { popup, height, image } = await openPopup("Light", 4);
+    const { gap } = await measureContrast(popup);
+    check("배경: 되돌리면 팝업도 처음 모습으로 돌아감", image === "none" && Math.min(...gap) >= 250 && height === heights[4], [image, gap, height]);
+}
+
 // 시험마다 임시 프로필과 크롬을 따로 쓰므로 동시에 실행해도 서로 영향을 주지 않는다
 async function runInBrowser(test) {
     const profileFolder = fs.mkdtempSync(path.join(os.tmpdir(), "quickkaist-test-"));
@@ -992,7 +1222,7 @@ async function main() {
 
     // 오래 걸리는 것부터 세 개까지 동시에 실행한다. 컴퓨터가 느려지지 않도록 남은 메모리 1GB마다 하나씩만 늘린다
     const parallel = Math.min(3, Math.max(1, Math.floor(os.freemem() / 1024 ** 3)));
-    const tests = [testScreens, testMyLinks, testGridSizes, testOverlaps, testKeyboard, testPopupHover, testMenuNames];
+    const tests = [testScreens, testMyLinks, testGridSizes, testBackground, testOverlaps, testKeyboard, testPopupHover, testMenuNames];
     const errors = [];
     async function runNextTests() {
         while (tests.length) {

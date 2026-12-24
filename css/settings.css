@@ -26,6 +26,7 @@ body {
 	margin: 5px;
 }
 .grid-size,
+.background,
 .shortcut,
 .feedback,
 .my-links,
@@ -41,7 +42,8 @@ body {
 
 #shortcut-key,
 #feedback-address,
-#feedback-message {
+#feedback-message,
+#background-message {
 	display: inline-block;
 	font-weight: bold;
 	margin: 0 8px 0 3px;
@@ -88,7 +90,8 @@ button.icon-button {
 	height: 100%;
 	width: 100%;
 }
-#link-message.error {
+#link-message.error,
+#background-message.error {
 	color: #c2410c;
 }
 
@@ -112,6 +115,18 @@ button,
 	margin: 3px;
 	transition-duration: 0.3s;
 	width: 100px;
+}
+
+/* 문구가 길어서 폭을 글씨에 맞춘다 */
+#choose-background-button,
+#reset-background-button {
+	min-width: 100px;
+	padding: 0 10px;
+	width: auto;
+}
+button:disabled {
+	opacity: 0.5;
+	pointer-events: none;
 }
 
 button.page-button {
@@ -226,7 +241,8 @@ body.dark select {
 }
 
 body.dark .overlap-note,
-body.dark #link-message.error {
+body.dark #link-message.error,
+body.dark #background-message.error {
 	color: #ffb074;
 }
 

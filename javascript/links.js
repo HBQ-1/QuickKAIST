@@ -169,33 +169,19 @@ function createIconPicker(pages, texts, language, onPick) {
 
 // 이미지를 자르지 않고 정사각형 안에 맞춰 줄인 뒤, 저장할 수 있는 크기가 될 때까지 화질을 낮춘다
 async function shrinkImage(file) {
-    const fileUrl = URL.createObjectURL(file);
-    try {
-        const image = new Image();
-        image.src = fileUrl;
-        await image.decode();
-        // 크기가 적혀 있지 않은 SVG는 0으로 나온다
-        const width = image.naturalWidth || imageSize;
-        const height = image.naturalHeight || imageSize;
-        const scale = imageSize / Math.max(width, height);
+    const image = await openImage(file);
+    // 크기가 적혀 있지 않은 SVG는 0으로 나온다
+    const width = image.naturalWidth || imageSize;
+    const height = image.naturalHeight || imageSize;
+    const scale = imageSize / Math.max(width, height);
 
-        const canvas = document.createElement('canvas');
-        canvas.width = imageSize;
-        canvas.height = imageSize;
-        const context = canvas.getContext('2d');
-        context.imageSmoothingQuality = "high";
-        context.drawImage(image, (imageSize - width * scale) / 2, (imageSize - height * scale) / 2, width * scale, height * scale);
-
-        for (let quality = 90; quality >= 0; quality -= 10) {
-            const data = canvas.toDataURL("image/webp", quality / 100);
-            if (data.length <= maxImageLength) {
-                return data;
-            }
-        }
-        throw new Error("이미지를 저장할 수 있는 크기로 줄이지 못함");
-    } finally {
-        URL.revokeObjectURL(fileUrl);
-    }
+    const canvas = document.createElement('canvas');
+    canvas.width = imageSize;
+    canvas.height = imageSize;
+    const context = canvas.getContext('2d');
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, (imageSize - width * scale) / 2, (imageSize - height * scale) / 2, width * scale, height * scale);
+    return toWebp(canvas, maxImageLength);
 }
 
 // 웹 주소(http, https)만 받아들이고, 앞부분이 없으면 https://를 붙인다. 올바르지 않으면 빈 문자열이다

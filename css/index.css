@@ -57,7 +57,6 @@ body.grid-5 {
 }
 
 .grid-container {
-    background-color: white;
 	font-family: 'Nanum Gothic', serif;
     font-weight: bold;
 	word-break: keep-all;
@@ -155,6 +154,49 @@ body.grid-5 {
 .footer > div > a {
 	color: gray;
 	text-decoration: none;
+}
+
+/* 배경 사진을 고른 팝업. 글씨와 그림이 있는 곳마다 반투명한 판(--panel)을 깔고, 그 뒤의 사진은 흐리게 해서 무늬가 글씨와 섞이지 않게 한다 */
+/* 막과 판의 진하기를 바꾸면 시험(testBackground)이 재는 명암비도 확인한다 */
+body.photo {
+	--panel: rgb(255 255 255 / 0.65);
+	--veil: rgb(255 255 255 / 0.45);
+	background-position: center;
+	background-size: cover;
+}
+body.photo.dark {
+	--panel: rgb(30 30 30 / 0.65);
+	--veil: rgb(30 30 30 / 0.45);
+}
+.photo .header-sub-container,
+.photo .semester-timer,
+.photo .menu-button,
+.photo .footer > div {
+	backdrop-filter: blur(12px);
+	background-color: var(--panel);
+}
+.photo .header-sub-container,
+.photo .footer > div {
+	border-radius: 10px;
+}
+.photo .menu-button {
+	box-shadow: none;
+}
+/* 고른 버튼은 사진이 비치지 않게 해서, 표시와 비슷한 색의 사진에서도 눈에 띄게 한다 */
+.photo .menu-button:focus {
+	background-color: white;
+}
+.photo.dark .menu-button:focus {
+	background-color: #1e1e1e;
+}
+.photo .footer > div {
+	margin: 0 auto;
+	padding: 0 8px;
+	width: fit-content;
+}
+.photo .footer,
+.photo .footer a {
+	color: black;
 }
 
 :lang(zh) {

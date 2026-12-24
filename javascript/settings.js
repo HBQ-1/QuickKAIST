@@ -17,6 +17,7 @@ window.addEventListener('DOMContentLoaded', async function() {
     createGridSizeButtons(settings, function() {
         showPageOptions(pages, settings, texts, language);
     });
+    createBackgroundPicker(texts);
     createShortcutDisplay(texts);
     createFeedback(texts);
     showPageOptions(pages, settings, texts, language);

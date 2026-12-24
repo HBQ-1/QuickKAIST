@@ -7,6 +7,11 @@ function getGridSize(settings) {
     return gridSizes.includes(settings.gridSize) ? settings.gridSize : 4;
 }
 
+// 배경 사진은 동기화 저장소에 넣기에는 크므로 이 컴퓨터에만 저장한다. 고르지 않았다면 undefined다
+async function getBackground() {
+    return (await chrome.storage.local.get("background")).background;
+}
+
 // 설정에서 바꾸지 않았을 때 보여 줄 기본 버튼 (왼쪽 위부터 순서대로)
 // 3x3은 앞의 9개, 4x4는 16개를 쓴다. 5x5에서 남는 23~25번 칸은 비어 있다
 const defaultPages = [

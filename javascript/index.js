@@ -1,10 +1,11 @@
 window.addEventListener('DOMContentLoaded', async function() {
-    // 메뉴 주소, 학과 주소, 화면 문구, 사용자가 저장한 설정을 한꺼번에 불러온다
-    const [menus, majors, languages, settings] = await Promise.all([
+    // 메뉴 주소, 학과 주소, 화면 문구, 사용자가 저장한 설정과 배경 사진을 한꺼번에 불러온다
+    const [menus, majors, languages, settings, background] = await Promise.all([
         fetch("../data/pages.json").then(response => response.json()),
         fetch("../data/major.json").then(response => response.json()),
         fetch("../data/languages.json").then(response => response.json()),
-        chrome.storage.sync.get(null)
+        chrome.storage.sync.get(null),
+        getBackground()
     ]);
     const pages = addMyLinks(menus, settings);
     const language = getLanguage(settings);
@@ -22,6 +23,9 @@ window.addEventListener('DOMContentLoaded', async function() {
     });
     if (settings.theme === 'Dark') {
         applyDarkTheme();
+    }
+    if (background) {
+        showBackground(background);
     }
     enableSelection(buttons, gridSize);
 });
@@ -104,13 +108,20 @@ function setPageButtonElement(element, linkName, url, image, theme) {
     element.href = url;
 }
 
+// 어떤 사진이어도 메뉴가 잘 보이도록 사진 위에 반투명한 막(--veil)을 덮는다. 막의 색은 index.css가 테마에 맞게 정한다
+function showBackground(background) {
+    document.body.classList.add("photo");
+    document.body.style.backgroundImage = `linear-gradient(var(--veil), var(--veil)), url("${background}")`;
+}
+
 function applyDarkTheme() {
+    document.body.classList.add("dark");
     document.body.style.backgroundColor = '#1e1e1e';
     document.getElementById("wordmarkImage").src = "../images/logo/wordmark_dark.svg";
     document.getElementById("settingsButtonImage").style.filter = "invert(100%)";
     document.getElementById("repositoryButtonImage").style.filter = "invert(100%)";
-    document.getElementById("semester-timer").style.filter = "invert(100%)";
-    document.getElementsByClassName("grid-container")[0].style.backgroundColor = "#1e1e1e";
+    document.getElementById("semester-timer").style.color = "#ffffff";
+    document.getElementById("semester-timer").style.borderColor = "#ffffff";
 
     let buttons = document.getElementsByClassName("menu-button");
     for (let i = 0; i < buttons.length; i++) {
