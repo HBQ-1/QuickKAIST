@@ -24,7 +24,21 @@
             </select>
         </div>
     </div>
+    <div class="shortcut">
+        <h3 data-text="shortcut"></h3>
+        <span id="shortcut-key"></span>
+        <button id="change-shortcut-button" data-text="changeShortcut"></button>
+        <span data-text="shortcutHelp"></span>
+    </div>
+    <div class="my-links">
+        <h3 id="my-links-title"></h3>
+        <!-- 링크마다 한 줄씩 links.js가 여기에 추가한다 -->
+        <div id="link-list"></div>
+        <button id="add-link-button" data-text="addLink"></button>
+        <span id="link-message" role="status"></span>
+    </div>
     <!-- 1~16번 바로가기 변경 칸은 settings.js가 여기에 추가한다 -->
+    <div id="page-options"></div>
 </div>
 <div class="descriptions">
     <h3 data-text="descriptions"></h3>
@@ -32,6 +46,7 @@
 </div>
 <script type="text/javascript" src="../javascript/language.js"></script>
 <script type="text/javascript" src="../javascript/pages.js"></script>
+<script type="text/javascript" src="../javascript/links.js"></script>
 <script type="text/javascript" src="../javascript/settings.js"></script>
 </body>
 </html>

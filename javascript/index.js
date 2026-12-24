@@ -1,10 +1,11 @@
 window.addEventListener('DOMContentLoaded', async function() {
     // 메뉴 주소, 학과 주소, 사용자가 저장한 설정을 한꺼번에 불러온다
-    const [pages, majors, settings] = await Promise.all([
+    const [menus, majors, settings] = await Promise.all([
         fetch("../data/pages.json").then(response => response.json()),
         fetch("../data/major.json").then(response => response.json()),
         chrome.storage.sync.get(null)
     ]);
+    const pages = addMyLinks(menus, settings);
 
     document.documentElement.lang = getLanguage(settings);
     for (let i = 1; i <= defaultPages.length; i++) {
@@ -37,9 +38,7 @@ function setPageButtonElement(element, linkName, url, image, theme) {
     }
     element.appendChild(buttonImage);
     element.appendChild(buttonLabel);
-    element.addEventListener('click', function() {
-        window.open(url);
-    });
+    element.href = url;
 }
 
 function applyDarkTheme() {

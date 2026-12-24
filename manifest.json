@@ -18,6 +18,9 @@
             "32": "images/logo/logo_32.png"
         }
     },
+    "commands": {
+        "_execute_action": {}
+    },
     "permissions": [
         "storage"
     ]

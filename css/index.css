@@ -69,6 +69,8 @@ body {
 
 .menu-button {
 	border-radius: 10%;
+	color: black;
+	text-decoration: none;
 	box-shadow: 3px 3px 3px #D2D2D2;
 	margin: 5px;
     text-align: center;
@@ -89,16 +91,30 @@ body {
 	margin-top: 10px;
 	width: 50px;
 }
+/* 내 링크의 긴 이름은 두 줄까지 보여 준다. 양옆을 비워 두면 글씨가 커져도 버튼 밖으로 나가지 않는다 */
 .menu-button > p {
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	display: -webkit-box;
 	margin: 6px 0;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	padding: 0 6px;
+	word-break: normal;
 }
-/* 마우스를 올리면 이미지와 글씨만 커진다. 칸의 크기는 그대로라서 옆 버튼이 밀리지 않는다 */
+/* 키보드의 Tab으로 고른 버튼 */
+.menu-button:focus-visible {
+	outline: 3px solid #4a90d9;
+}
+/* 마우스를 올리거나 키보드로 고르면 이미지와 글씨만 커진다. 칸의 크기는 그대로라서 옆 버튼이 밀리지 않는다 */
 .menu-button > img,
 .menu-button > p {
 	transition: transform 0.15s ease-out;
 }
 .menu-button:hover > img,
-.menu-button:hover > p {
+.menu-button:hover > p,
+.menu-button:focus-visible > img,
+.menu-button:focus-visible > p {
 	transform: scale(1.15);
 }
 .menu-button > a > p {

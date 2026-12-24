@@ -14,12 +14,11 @@ window.addEventListener('DOMContentLoaded', async function() {
     createThemeButtons(texts);
     applyTheme(settings.theme);
     createMajorOptions(majors, settings.major, texts, language);
-    // 16칸에 지금 들어 있는 메뉴. 칸끼리 겹치는 메뉴를 찾을 때 사용한다
-    const selectedPages = defaultPages.map((_, index) => getPageName(index + 1, pages, settings));
-    for (let i = 1; i <= selectedPages.length; i++) {
-        createPageOptions(i, pages, selectedPages, texts, language);
-    }
-    showSelectedPages(selectedPages, texts);
+    createShortcutDisplay(texts);
+    showPageOptions(pages, settings, texts, language);
+    createLinkEditor(pages, settings, texts, language, function() {
+        showPageOptions(pages, settings, texts, language);
+    });
     createDescriptions(pages, language);
 });
 
@@ -101,7 +100,33 @@ function createMajorOptions(majors, savedMajor, texts, language) {
     selectMajorElement.parentNode.appendChild(button);
 }
 
-function createPageOptions(itemPosition, pages, selectedPages, texts, language) {
+// 단축키는 크롬의 단축키 페이지에서만 바꿀 수 있다. 여기서는 지금 정해진 키를 보여 주고 그 페이지를 열어 준다
+function createShortcutDisplay(texts) {
+    async function showShortcut() {
+        const commands = await chrome.commands.getAll();
+        const command = commands.find(command => command.name === "_execute_action");
+        document.getElementById('shortcut-key').textContent = command && command.shortcut || texts.shortcutOff;
+    }
+    showShortcut();
+    // 단축키 페이지에서 키를 바꾸고 돌아오면 다시 읽는다
+    window.addEventListener('focus', showShortcut);
+    document.addEventListener('visibilitychange', showShortcut);
+    document.getElementById('change-shortcut-button').addEventListener('click', function() {
+        chrome.tabs.create({url: "chrome://extensions/shortcuts"});
+    });
+}
+
+// 바로가기 16칸을 처음부터 다시 그린다. 내 링크를 저장하거나 지웠을 때도 사용한다
+function showPageOptions(menus, settings, texts, language) {
+    const pages = addMyLinks(menus, settings);
+    document.getElementById('page-options').replaceChildren();
+    for (let i = 1; i <= defaultPages.length; i++) {
+        createPageOptions(i, pages, settings, texts, language);
+    }
+    showSelectedPages(pages, settings, texts);
+}
+
+function createPageOptions(itemPosition, pages, settings, texts, language) {
     let title = document.createElement('h3');
     title.textContent = fillText(texts.changeButton, {number: itemPosition});
     let overlapNote = document.createElement('span');
@@ -114,8 +139,8 @@ function createPageOptions(itemPosition, pages, selectedPages, texts, language) 
     Object.entries(pages).forEach(function([key, page]) {
         let pageButton = createButton(key, getName(page, language), function() {
             chrome.storage.sync.set({[`Page${itemPosition}`]: key}, function() {
-                selectedPages[itemPosition - 1] = key;
-                showSelectedPages(selectedPages, texts);
+                settings[`Page${itemPosition}`] = key;
+                showSelectedPages(pages, settings, texts);
             });
         });
         pageButton.className = "page-button";
@@ -128,11 +153,12 @@ function createPageOptions(itemPosition, pages, selectedPages, texts, language) 
     let element = document.createElement('div');
     element.className = "button-link";
     element.append(title, buttons);
-    document.getElementById('container').appendChild(element);
+    document.getElementById('page-options').appendChild(element);
 }
 
 // 한 칸을 바꾸면 다른 칸의 표시도 달라지므로 16칸을 모두 다시 표시한다
-function showSelectedPages(selectedPages, texts) {
+function showSelectedPages(pages, settings, texts) {
+    const selectedPages = defaultPages.map((_, index) => getPageName(index + 1, pages, settings));
     selectedPages.forEach(function(selectedPage, index) {
         let buttons = document.getElementById(`button-link-${index + 1}`);
         markSelected(buttons, selectedPage);

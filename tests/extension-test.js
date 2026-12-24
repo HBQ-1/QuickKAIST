@@ -49,6 +49,10 @@ function testFiles() {
     const wrongPaths = manifestPaths.filter(file => /^[./]/.test(file) || !fs.existsSync(path.join(extensionFolder, file)));
     check("manifest.json의 경로가 ./ 없이 적혀 있고 파일이 있음", wrongPaths.length === 0, wrongPaths);
 
+    check("권한은 storage만 사용", manifest.permissions.join() === "storage" && !manifest.host_permissions && !manifest.optional_permissions);
+    check("팝업 단축키를 정할 수 있고, 처음에는 키가 없음",
+        JSON.stringify(manifest.commands) === JSON.stringify({ _execute_action: {} }), manifest.commands);
+
     const newPages = ["캠퍼스맵", "대학원 총학", "상담센터", "채용정보", "VPN"];
     check("기본 화면에 없는 메뉴를 설정에서 고를 수 있음", newPages.every(key => pages[key]), newPages.filter(key => !pages[key]));
 
@@ -168,6 +172,11 @@ function startBrowser(profileFolder) {
             await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, sessionId);
             await settle();
         }
+        async function pressKey(key, code, text) {
+            await send("Page.bringToFront", {}, sessionId);
+            await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode: code, text }, sessionId);
+            await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code }, sessionId);
+        }
         async function resize(width, height) {
             await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
         }
@@ -176,7 +185,7 @@ function startBrowser(profileFolder) {
             const { data } = await send("Page.captureScreenshot", { format: "png" }, sessionId);
             fs.writeFileSync(path.join(outputFolder, name), Buffer.from(data, "base64"));
         }
-        return { run, waitUntil, settle, moveMouse, resize, screenshot };
+        return { run, waitUntil, settle, moveMouse, pressKey, resize, screenshot };
     }
 
     // 확장 프로그램을 설치하고 화면 주소의 앞부분을 돌려준다
@@ -185,7 +194,13 @@ function startBrowser(profileFolder) {
         return `chrome-extension://${id}/html/`;
     }
 
-    return { process: browser, installExtension, openPage, send, pageErrors };
+    // 해당 주소로 시작하는 탭이 몇 개 열려 있는지 센다
+    async function countTabs(url) {
+        const { targetInfos } = await send("Target.getTargets");
+        return targetInfos.filter(target => target.type === "page" && target.url.startsWith(url)).length;
+    }
+
+    return { process: browser, installExtension, openPage, countTabs, send, pageErrors };
 }
 
 const settingsReady = (language, pageCount) =>
@@ -199,7 +214,9 @@ const popupReady = slotCount =>
 
 function readSettingsPage() {
     const all = selector => [...document.querySelectorAll(selector)];
-    const labels = all("[data-text], dt, dd, h3, button, option");
+    const labels = all("[data-text], dt, dd, h3, button, option, input").map(element => ({
+        dataset: element.dataset, textContent: element.textContent.trim() || element.placeholder || element.getAttribute("aria-label") || ""
+    }));
     return {
         slots: all("[id^=button-link-]").map(slot => [...slot.querySelectorAll(".selected")].map(button => button.dataset.key).join("+")),
         major: document.getElementById("select-major-button").value,
@@ -213,10 +230,8 @@ function readSettingsPage() {
 }
 
 function readPopup() {
-    const openedUrls = [];
-    window.open = url => openedUrls.push(url);
     const buttons = [...document.querySelectorAll(".menu-button")];
-    buttons.forEach(button => button.click());
+    const openedUrls = buttons.map(button => button.target === "_blank" && button.getAttribute("href"));
 
     const timer = document.getElementById("semester-timer");
     const timerText = document.createRange();
@@ -487,6 +502,257 @@ async function testMenuNames(browser) {
     }
 }
 
+// 6. 키보드로 팝업을 쓰고, 설정 화면에서 단축키 상태를 볼 수 있는지 확인한다
+async function testKeyboard(browser) {
+    const baseUrl = await browser.installExtension();
+    const popup = await browser.openPage(baseUrl + "index.html");
+    await popup.waitUntil(popupReady, slotCount);
+    const pressTabUntil = async id => {
+        for (let count = 1; count <= 20; count++) {
+            await popup.pressKey("Tab", 9);
+            if (await popup.run(() => document.activeElement.id) === id) {
+                return count;
+            }
+        }
+    };
+    await pressTabUntil("menu-button-1");
+    check("키보드: Tab을 누르면 다음 버튼으로 이동", await pressTabUntil("menu-button-6") === 5);
+    await popup.settle();
+    const focused = await popup.run(() => {
+        const button = document.getElementById("menu-button-6");
+        return { outline: getComputedStyle(button).outlineStyle, scale: getComputedStyle(button.querySelector("img")).transform };
+    });
+    check("키보드: 고른 버튼에 테두리가 생기고 커짐", focused.outline === "solid" && focused.scale.includes("1.15"), focused);
+    await popup.screenshot("popup-keyboard.png");
+
+    // 학과를 고르지 않은 "나의 학과"는 설정 화면을 열므로 외부 사이트에 접속하지 않고 시험할 수 있다
+    await popup.pressKey("Enter", 13, "\r");
+    await sleep(500);
+    check("키보드: Enter를 누르면 새 탭에서 열림", await browser.countTabs(baseUrl + "settings.html") === 1);
+
+    const settings = await browser.openPage(baseUrl + "settings.html");
+    await settings.waitUntil(() => document.getElementById("shortcut-key")?.textContent);
+    const readShortcut = () => document.getElementById("shortcut-key").textContent;
+    check("단축키: 키를 정하지 않으면 꺼짐으로 표시", await settings.run(readShortcut) === "꺼짐", await settings.run(readShortcut));
+    await settings.run(() => document.getElementById("change-shortcut-button").click());
+    await sleep(500);
+    check("단축키: 버튼을 누르면 크롬의 단축키 페이지가 열림", await browser.countTabs("chrome://extensions/shortcuts") === 1);
+
+    // 키는 크롬의 단축키 페이지에서만 정할 수 있으므로, 키를 정하고 돌아온 상황을 흉내 낸다
+    await settings.run(() => {
+        chrome.commands.getAll = async () => [{ name: "_execute_action", shortcut: "Alt+K" }];
+        window.dispatchEvent(new Event("focus"));
+    });
+    await sleep(100);
+    check("단축키: 설정 화면으로 돌아오면 정한 키를 표시", await settings.run(readShortcut) === "Alt+K", await settings.run(readShortcut));
+}
+
+// 7. 내 링크를 추가하고, 고치고, 지울 수 있는지 확인한다
+async function testMyLinks(browser) {
+    const texts = readJson("data/languages.json");
+    const pageCount = Object.keys(readJson("data/pages.json")).length;
+    const baseUrl = await browser.installExtension();
+    const settings = await browser.openPage(baseUrl + "settings.html");
+    const reopen = async language => {
+        await settings.run(async language => {
+            await chrome.storage.sync.set({ language });
+            document.title = "";
+            location.reload();
+        }, language);
+        await settings.waitUntil(settingsReady, language, pageCount);
+    };
+    await settings.waitUntil(settingsReady, "ko", pageCount);
+
+    const add = () => settings.run(() => document.getElementById("add-link-button").click());
+    // 해당 줄에 이름과 주소를 적고 저장한 뒤 안내 문구를 돌려준다
+    const save = (row, name, url) => settings.run(async (row, name, url) => {
+        const element = document.querySelectorAll(".link-row")[row];
+        const message = document.getElementById("link-message");
+        message.textContent = "";
+        if (name !== null) element.querySelector(".link-name").value = name;
+        if (url !== null) element.querySelector(".link-url").value = url;
+        element.querySelector(".save-link").click();
+        for (let i = 0; i < 50 && !message.textContent; i++) await new Promise(resolve => setTimeout(resolve, 20));
+        return message.textContent;
+    }, row, name, url);
+    const pickIcon = (row, key) => settings.run((row, key) => {
+        const element = document.querySelectorAll(".link-row")[row];
+        element.querySelector(".change-icon").click();
+        element.querySelector(`.icon-picker [data-key="${key}"]`).click();
+    }, row, key);
+    // 그림 파일을 만들어 올린다. type이 text/plain이면 그림이 아닌 파일을 올린다
+    const upload = (row, type) => settings.run(async (row, type) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1500;
+        canvas.height = 500;
+        const context = canvas.getContext("2d");
+        const noise = context.createImageData(1500, 500);
+        for (let i = 0; i < noise.data.length; i++) noise.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
+        context.putImageData(noise, 0, 0);
+        const blob = type === "image/png" ? await new Promise(resolve => canvas.toBlob(resolve, type)) : new Blob(["그림이 아님"], { type });
+        const files = new DataTransfer();
+        files.items.add(new File([blob], "test", { type }));
+        const element = document.querySelectorAll(".link-row")[row];
+        const before = element.querySelector(".link-icon").src;
+        document.getElementById("link-message").textContent = "";
+        const input = element.querySelector("input[type=file]");
+        input.files = files.files;
+        input.dispatchEvent(new Event("change"));
+        for (let i = 0; i < 100 && element.querySelector(".link-icon").src === before && !document.getElementById("link-message").textContent; i++) {
+            await new Promise(resolve => setTimeout(resolve, 20));
+        }
+        return document.getElementById("link-message").textContent;
+    }, row, type);
+    const readStorage = () => settings.run(() => chrome.storage.sync.get(null));
+    const linkKeys = saved => Object.keys(saved).filter(key => key.startsWith("link-")).sort();
+    const choose = async (slot, key) => {
+        await settings.run((slot, key) => document.querySelector(`#button-link-${slot} [data-key="${key}"]`).click(), slot, key);
+        await sleep(200);
+    };
+    const readPopupSlot = async slot => {
+        const popup = await browser.openPage(baseUrl + "index.html");
+        await popup.waitUntil(popupReady, slotCount);
+        await popup.settle();
+        const result = await popup.run(slot => {
+            const button = document.getElementById(`menu-button-${slot}`);
+            const image = button.querySelector("img");
+            const text = document.createRange();
+            text.selectNodeContents(button.querySelector("p"));
+            const { width, height } = text.getBoundingClientRect();
+            return { name: button.innerText, url: button.getAttribute("href"), image: image.getAttribute("src"), size: [image.naturalWidth, image.naturalHeight],
+                fits: width * 1.15 <= button.clientWidth && height <= 34, overflowing: button.scrollHeight > button.clientHeight || button.scrollWidth > button.clientWidth };
+        }, slot);
+        // 뒤에 있는 탭은 타이머가 1초에 한 번만 움직이므로, 설정 화면을 다시 앞으로 가져온다
+        await settings.settle();
+        return result;
+    };
+
+    // 추가
+    await add();
+    let message = await save(0, " 우리 연구실 ", "lab.example.com/a?b=1");
+    let saved = await readStorage();
+    const [first] = linkKeys(saved);
+    check("내 링크: 이름과 주소를 저장하고 https://를 붙임",
+        saved[first]?.name === "우리 연구실" && saved[first]?.url === "https://lab.example.com/a?b=1", saved);
+    check("내 링크: 저장했다고 알려 줌", message.includes("우리 연구실"), message);
+    check("내 링크: 새로고침 없이 16칸 모두에서 고를 수 있음",
+        await settings.run(key => document.querySelectorAll(`[id^=button-link-] [data-key="${key}"]`).length, first) === slotCount);
+    check("내 링크: 메뉴 설명에는 나오지 않음", await settings.run(() => document.querySelectorAll("#page-descriptions dt").length) === pageCount);
+    await choose(3, first);
+    let slot = await readPopupSlot(3);
+    check("내 링크: 팝업에 이름, 주소, Q 로고가 나옴",
+        slot.name === "우리 연구실" && slot.url === "https://lab.example.com/a?b=1" && slot.image.endsWith("logo/logo_q.png"), slot);
+
+    // 잘못된 값
+    await add();
+    for (const [name, url] of [["", "example.com"], ["이름", ""], ["이름", "javascript:alert(1)"], ["이름", "javascript://example.com/%0aalert(1)"], ["이름", "data:text/html,a"],
+        ["이름", "file:///C:/a.txt"], ["이름", "ftp://example.com"], ["이름", "chrome://extensions"], ["이름", "me@example.com"], ["이름", "연구실"], ["이름", "우리 연구실.com"]]) {
+        message = await save(1, name, url);
+        check(`내 링크: 저장하지 않음 ("${name}", "${url}")`, message === texts.ko.linkInvalid && linkKeys(await readStorage()).length === 1, message);
+    }
+    message = await save(1, "이름", "example.com/" + "a".repeat(9000));
+    check("내 링크: 저장 공간을 넘으면 실패했다고 알려 줌", message === texts.ko.saveFailed && linkKeys(await readStorage()).length === 1, message);
+    const goodUrls = { "http://localhost:3000": "http://localhost:3000/", "HTTPS://Example.com": "https://example.com/", " www.kaist.ac.kr ": "https://www.kaist.ac.kr/", "192.168.0.1:8080/a": "https://192.168.0.1:8080/a" };
+    const converted = await settings.run(urls => urls.map(url => normalizeUrl(url)), Object.keys(goodUrls));
+    check("내 링크: 올바른 주소는 받아들임", converted.join() === Object.values(goodUrls).join(), converted);
+
+    // 수정. 두 번째 줄에 적던 내용은 그대로 남아야 한다
+    await settings.run(() => { document.querySelectorAll(".link-name")[1].value = "적는 중"; });
+    await pickIcon(0, "도서관");
+    await save(0, "연구실", null);
+    check("내 링크: 이름을 고치면 고른 칸에 바로 반영됨",
+        (await settings.run(() => document.querySelector("#button-link-3 .selected").textContent)) === "연구실");
+    check("내 링크: 다른 줄에 적던 내용이 남아 있음", await settings.run(() => document.querySelectorAll(".link-name")[1].value) === "적는 중");
+    slot = await readPopupSlot(3);
+    check("내 링크: 준비된 아이콘으로 바꿀 수 있음", slot.name === "연구실" && slot.image.endsWith("menu/library.svg"), slot);
+
+    // 이미지 올리기
+    message = await upload(0, "text/plain");
+    check("내 링크: 그림이 아닌 파일은 거절함", message === texts.ko.imageInvalid, message);
+    await upload(0, "image/png");
+    message = await save(0, null, null);
+    saved = await readStorage();
+    const iconKey = Object.keys(saved).find(key => key.startsWith("linkIcon-"));
+    check("내 링크: 큰 이미지도 한 항목의 한도(8KB)보다 작게 저장됨",
+        iconKey && (iconKey + JSON.stringify(saved[iconKey])).length < 8192, [message, saved[iconKey]?.length]);
+    await reopen("ko");
+    slot = await readPopupSlot(3);
+    check("내 링크: 올린 이미지가 새로고침한 뒤에도 나옴", slot.image.startsWith("data:image/webp") && slot.size.join() === "96,96", slot.size);
+    const corner = await settings.run(async source => {
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const context = document.createElement("canvas").getContext("2d");
+        context.drawImage(image, 0, 0);
+        return [context.getImageData(48, 4, 1, 1).data[3], context.getImageData(4, 48, 1, 1).data[3]];
+    }, slot.image);
+    check("내 링크: 가로로 긴 이미지를 자르지 않고 위아래를 비움", corner[0] === 0 && corner[1] > 200, corner);
+    await pickIcon(0, "Q");
+    await save(0, null, null);
+    check("내 링크: 아이콘을 바꾸면 쓰지 않는 이미지를 지움", !Object.keys(await readStorage()).some(key => key.startsWith("linkIcon-")));
+
+    // 긴 이름과 화면
+    const longNames = ["가".repeat(12), "W".repeat(12)];
+    for (const [i, name] of longNames.entries()) {
+        await add();
+        await save(i + 1, name, "example.com");
+    }
+    saved = await readStorage();
+    check("내 링크: 이름을 12자까지만 적을 수 있음", await settings.run(() => [...document.querySelectorAll(".link-name")].every(input => input.maxLength === 12)));
+    for (const [i, name] of longNames.entries()) {
+        await choose(i + 4, linkKeys(saved)[i + 1]);
+        slot = await readPopupSlot(i + 4);
+        check(`내 링크: 긴 이름도 팝업 버튼 안에 들어감 (${name})`, slot.name.replace(/\s/g, "") === name && slot.fits && !slot.overflowing, slot);
+    }
+    await settings.run(() => document.querySelector(".link-row .change-icon").click());
+    let screen = await settings.run(readSettingsPage);
+    check("내 링크: 긴 이름이 있어도 설정 화면에 넘침 없음", !screen.overflowing.length && !screen.tooWide && !screen.broken, screen);
+    await settings.screenshot("links-Light.png");
+    await settings.run(() => document.querySelector('#theme-color-button [data-key="Dark"]').click());
+    await settings.screenshot("links-Dark.png");
+    const popup = await browser.openPage(baseUrl + "index.html");
+    await popup.waitUntil(popupReady, slotCount);
+    await popup.screenshot("links-popup.png");
+    await settings.settle();
+
+    // 삭제. 5번 칸에도 넣어 겹침 표시가 함께 사라지는지 본다
+    await choose(5, first);
+    const remove = answer => settings.run(async answer => {
+        window.confirm = () => answer;
+        document.querySelector(".link-row .delete-link").click();
+        await new Promise(resolve => setTimeout(resolve, 300));
+    }, answer);
+    await remove(false);
+    check("내 링크: 삭제를 취소하면 그대로 남음", linkKeys(await readStorage()).includes(first));
+    await remove(true);
+    saved = await readStorage();
+    const slots = await settings.run(readSlots);
+    const selected = await settings.run(() => [3, 5].map(slot => document.querySelector(`#button-link-${slot} .selected`).dataset.key));
+    check("내 링크: 삭제하면 저장값이 지워지고 그 칸은 기본 메뉴로 돌아감",
+        !saved[first] && !saved.Page3 && !saved.Page5 && selected.join() === "메일,OTL" && slots[2].note === "", [saved, selected, slots[2].note]);
+
+    // 다른 언어와 개수 제한
+    await settings.run(keys => chrome.storage.sync.remove(keys), linkKeys(saved));
+    for (const language of ["en", "zh"]) {
+        await reopen(language);
+        await add();
+        await save(0, "Lab", "example.com");
+        await settings.run(() => document.querySelector(".change-icon").click());
+        screen = await settings.run(readSettingsPage);
+        check(`${language} 내 링크: 한국어가 남지 않고 넘침 없음`, !screen.korean.length && !screen.broken && !screen.overflowing.length, screen);
+        await settings.run(keys => chrome.storage.sync.remove(keys), linkKeys(await readStorage()));
+    }
+    await reopen("ko");
+    for (let i = 0; i < 12; i++) {
+        await add();
+    }
+    check("내 링크: 10개까지만 추가할 수 있음", await settings.run(() =>
+        document.querySelectorAll(".link-row").length === 10 && document.getElementById("add-link-button").disabled));
+    await settings.run(() => document.querySelector(".delete-link").click());
+    check("내 링크: 저장하지 않은 줄은 묻지 않고 지우고 다시 추가할 수 있음", await settings.run(() =>
+        document.querySelectorAll(".link-row").length === 9 && !document.getElementById("add-link-button").disabled));
+}
+
 // 시험마다 임시 프로필과 크롬을 따로 쓰므로 동시에 실행해도 서로 영향을 주지 않는다
 async function runInBrowser(test) {
     const profileFolder = fs.mkdtempSync(path.join(os.tmpdir(), "quickkaist-test-"));
@@ -501,7 +767,8 @@ async function runInBrowser(test) {
         await Promise.race([closed, sleep(3000)]);
         browser.process.kill();
         try {
-            fs.rmSync(profileFolder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+            // rmSync는 다시 시도하는 동안 함께 돌던 다른 시험까지 멈추게 하므로 쓰지 않는다
+            await fs.promises.rm(profileFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
         } catch {
             console.log("임시 프로필을 지우지 못했습니다:", profileFolder);
         }
@@ -513,8 +780,17 @@ async function main() {
     testFiles();
     fs.mkdirSync(outputFolder, { recursive: true });
 
-    const results = await Promise.allSettled([testScreens, testOverlaps, testPopupHover, testMenuNames].map(runInBrowser));
-    const errors = results.filter(result => result.status === "rejected").map(result => result.reason.message);
+    // 오래 걸리는 것부터 세 개씩 동시에 실행한다. 남은 메모리가 3GB보다 적으면 컴퓨터가 느려지므로 하나씩 실행한다
+    const parallel = os.freemem() > 3 * 1024 ** 3 ? 3 : 1;
+    const tests = [testScreens, testMyLinks, testOverlaps, testKeyboard, testPopupHover, testMenuNames];
+    const errors = [];
+    async function runNextTests() {
+        while (tests.length) {
+            const test = tests.shift();
+            await runInBrowser(test).catch(error => errors.push(`${test.name}: ${error.message}`));
+        }
+    }
+    await Promise.all(Array.from({ length: parallel }, runNextTests));
     if (errors.length) {
         throw new Error(errors.join("\n     "));
     }

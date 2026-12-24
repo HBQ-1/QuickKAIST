@@ -25,6 +25,63 @@ body {
 .button-link {
 	margin: 5px;
 }
+.shortcut,
+.my-links {
+	grid-column: 1 / -1;
+	margin: 5px;
+}
+/* 16칸이 위의 항목들과 같은 4열 격자에 놓이게 한다 */
+#page-options {
+	display: contents;
+}
+
+#shortcut-key {
+	display: inline-block;
+	font-weight: bold;
+	margin: 0 8px 0 3px;
+}
+
+/* 내 링크 */
+.link-row {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+}
+.link-icon {
+	height: 32px;
+	margin: 3px;
+	object-fit: contain;
+	width: 32px;
+}
+input.link-name {
+	width: 130px;
+}
+input.link-url {
+	width: 340px;
+}
+.icon-picker {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0 0 8px 38px;
+	width: 100%;
+}
+.icon-picker[hidden] {
+	display: none;
+}
+button.icon-button {
+	height: 42px;
+	padding: 4px;
+	width: 42px;
+}
+.icon-button img {
+	display: block;
+	height: 100%;
+	width: 100%;
+}
+#link-message.error {
+	color: #c2410c;
+}
 
 button {
 	background-color: white;
@@ -39,7 +96,9 @@ button {
 
 button.page-button {
 	height: 50px;
+	overflow-wrap: anywhere;
 	position: relative;
+	word-break: normal;
 }
 
 /* 다른 칸에서 쓰는 메뉴의 칸 번호. 많으면 줄임표(…)로 줄인다 */
@@ -79,14 +138,18 @@ button:focus{
 	outline: 0;
 }
 
-select{
+select,
+input {
 	background-color: white;
 	border: 1px solid #0e4a84;
 	border-radius: 3px 3px 3px 3px;
+	box-sizing: border-box;
 	font-family: inherit;
 	height: 30px;
 	margin: 3px;
 	max-width: 100%;
+}
+select {
 	width: 320px;
 }
 select:active {
@@ -131,13 +194,15 @@ body.dark {
 	color-scheme: dark;
 }
 body.dark button,
+body.dark input,
 body.dark select {
 	background-color: #2b2b2b;
 	border-color: #7f7f7f;
 	color: white;
 }
 
-body.dark .overlap-note {
+body.dark .overlap-note,
+body.dark #link-message.error {
 	color: #ffb074;
 }
 
