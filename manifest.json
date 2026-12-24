@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "QuickKAIST",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "description": "KAIST 학생들이 자주 쓰는 웹사이트를 한곳에 모은 비공식 바로가기입니다. (Unofficial shortcuts for KAIST students)",
     "icons": {
         "16": "images/logo/logo_16.png",
