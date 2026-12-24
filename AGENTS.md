@@ -45,8 +45,8 @@
 | `html/index.html` | 툴바 아이콘을 누르면 나오는 팝업 |
 | `html/settings.html` | 설정 화면. 버튼과 설명은 `settings.js`가 채움 |
 | `javascript/language.js` | 언어 선택, 이름·주소 고르기 (팝업과 설정이 함께 사용) |
-| `javascript/pages.js` | 버튼 배열, 기본 메뉴의 순서, 내 링크를 메뉴로 바꾸기 (팝업과 설정이 함께 사용) |
-| `javascript/index.js` | 팝업 버튼, 방향키와 마우스로 고르기, 다크 모드 |
+| `javascript/pages.js` | 버튼 배열, 기본 메뉴의 순서, 내 링크를 메뉴로 바꾸기, 저장한 배경 사진 읽기 (팝업과 설정이 함께 사용) |
+| `javascript/index.js` | 팝업 버튼, 방향키와 마우스로 고르기, 다크 모드, 배경 사진 보여 주기 |
 | `javascript/settings.js` | 설정 화면 (내 링크와 배경 사진 제외) |
 | `javascript/links.js` | 설정 화면의 내 링크: 추가, 수정, 삭제 |
 | `javascript/background.js` | 설정 화면의 배경 사진: 고르기, 줄이기, 되돌리기 |
@@ -127,7 +127,7 @@
 
 ## 7. 시험
 
-Node.js와 크롬이 필요하고, 설치할 패키지는 없습니다. 보통 30초 안에 끝나고, 남은 메모리가 적으면 1분 넘게 걸립니다.
+Node.js와 크롬이 필요하고, 설치할 패키지는 없습니다. 보통 1분 안팎이 걸리고, 남은 메모리가 적으면 2분 가까이 걸립니다.
 
 ```
 node tests/extension-test.js
