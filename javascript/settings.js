@@ -18,6 +18,7 @@ window.addEventListener('DOMContentLoaded', async function() {
         showPageOptions(pages, settings, texts, language);
     });
     createShortcutDisplay(texts);
+    createFeedback(texts);
     showPageOptions(pages, settings, texts, language);
     createLinkEditor(pages, settings, texts, language, function() {
         showPageOptions(pages, settings, texts, language);
@@ -131,6 +132,20 @@ function createShortcutDisplay(texts) {
     document.addEventListener('visibilitychange', showShortcut);
     document.getElementById('change-shortcut-button').addEventListener('click', function() {
         chrome.tabs.create({url: "chrome://extensions/shortcuts"});
+    });
+}
+
+// 메일은 사용자의 메일 앱에서 직접 보낸다. 여기서는 받는 사람, 제목, 버전만 미리 적어 준다
+function createFeedback(texts) {
+    const address = document.getElementById('feedback-address').textContent;
+    const body = fillText(texts.feedbackBody, {version: chrome.runtime.getManifest().version});
+    // 메일 앱에 따라 \r\n이어야 줄이 바뀐다
+    document.getElementById('send-mail-link').href = `mailto:${address}` +
+        `?subject=${encodeURIComponent(texts.feedbackSubject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+
+    document.getElementById('copy-address-button').addEventListener('click', async function() {
+        await navigator.clipboard.writeText(address);
+        document.getElementById('feedback-message').textContent = texts.addressCopied;
     });
 }
 

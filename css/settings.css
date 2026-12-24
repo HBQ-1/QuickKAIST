@@ -27,6 +27,7 @@ body {
 }
 .grid-size,
 .shortcut,
+.feedback,
 .my-links,
 #page-options {
 	grid-column: 1 / -1;
@@ -38,10 +39,15 @@ body {
 	margin: 0;
 }
 
-#shortcut-key {
+#shortcut-key,
+#feedback-address,
+#feedback-message {
 	display: inline-block;
 	font-weight: bold;
 	margin: 0 8px 0 3px;
+}
+.feedback > * {
+	vertical-align: middle;
 }
 
 /* 내 링크 */
@@ -86,7 +92,18 @@ button.icon-button {
 	color: #c2410c;
 }
 
-button {
+/* 메일 쓰기는 링크지만 버튼처럼 보이게 한다 */
+.mail-link {
+	box-sizing: border-box;
+	color: inherit;
+	display: inline-block;
+	font-size: 13.333px;
+	line-height: 28px;
+	text-align: center;
+	text-decoration: none;
+}
+button,
+.mail-link {
 	background-color: white;
 	border: 1px solid #0e4a84;
 	border-radius: 3px 3px 3px 3px;
@@ -200,6 +217,7 @@ body.dark {
 	color-scheme: dark;
 }
 body.dark button,
+body.dark .mail-link,
 body.dark input,
 body.dark select {
 	background-color: #2b2b2b;
@@ -225,8 +243,10 @@ body.dark button.used {
 /* 지금 고른 버튼과 마우스를 올린 버튼 */
 button.selected,
 button:hover,
+.mail-link:hover,
 body.dark button.selected,
-body.dark button:hover {
+body.dark button:hover,
+body.dark .mail-link:hover {
 	background-color: #0e4a84;
 	color: white;
 }

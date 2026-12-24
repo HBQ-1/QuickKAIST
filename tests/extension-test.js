@@ -286,6 +286,26 @@ async function testScreens(browser) {
             check(`${language} 설정: 한국어가 남지 않음`, !screen.korean.length, screen.korean);
         }
 
+        // 메일 앱이 없는 사람도 보낼 수 있도록 주소를 보여 주고 복사할 수 있어야 한다
+        const feedback = await settings.run(async () => {
+            let copied;
+            navigator.clipboard.writeText = async text => { copied = text; };
+            const address = document.getElementById("feedback-address").textContent;
+            const link = new URL(document.getElementById("send-mail-link").href);
+            document.getElementById("copy-address-button").click();
+            await new Promise(resolve => setTimeout(resolve, 50));
+            return {
+                address, copied, protocol: link.protocol, to: decodeURIComponent(link.pathname), subject: link.searchParams.get("subject"),
+                body: link.searchParams.get("body"), message: document.getElementById("feedback-message").textContent,
+                hasPlus: link.search.includes("+")
+            };
+        });
+        check(`${language} 설정: 오류·건의 메일의 받는 사람, 제목, 버전이 채워짐`,
+            /^[^@\s]+@[^@\s]+$/.test(feedback.address) && feedback.protocol === "mailto:" && feedback.to === feedback.address && !feedback.hasPlus &&
+            feedback.subject === texts[language].feedbackSubject && feedback.body?.includes(readJson("manifest.json").version), feedback);
+        check(`${language} 설정: 메일 주소를 복사하고 알려 줌`,
+            feedback.copied === feedback.address && feedback.message === texts[language].addressCopied, feedback);
+
         const expectedUrls = screen.slots.map(key => {
             const target = key === "나의 학과" ? majors[testMajor] : pages[key];
             return language !== "ko" && target.urlEn ? target.urlEn : target.url;
